@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct FlowmodoraTimerView: View {
+struct TimerView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.flowTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -35,7 +35,7 @@ struct FlowmodoraTimerView: View {
     }
 
     /// The only part of the timer UI that reads the 1 Hz clock. With it split
-    /// out, a tick re-renders just this view; FlowmodoraTimerView.body and its
+    /// out, a tick re-renders just this view; TimerView.body and its
     /// glass controls no longer depend on `timer.now`.
     private struct TimerRing: View {
         @Environment(AppStore.self) private var store

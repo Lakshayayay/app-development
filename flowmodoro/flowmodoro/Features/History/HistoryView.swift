@@ -1,0 +1,79 @@
+import SwiftUI
+
+struct HistoryView: View {
+    @Environment(\.flowTheme) private var theme
+    @Environment(AppStore.self) private var store
+    @State private var pendingDelete: FocusSessionRecord?
+
+    /// store.sessions is already newest first, and grouping keeps that order.
+    private var days: [(day: Date, sessions: [FocusSessionRecord])] {
+        let grouped = Dictionary(grouping: store.sessions) { Calendar.current.startOfDay(for: $0.startedAt) }
+        return grouped.keys.sorted(by: >).map { ($0, grouped[$0] ?? []) }
+    }
+
+    private func dayTitle(_ day: Date) -> String {
+        let full = day.formatted(.dateTime.weekday(.wide).day().month(.wide).year())
+        if Calendar.current.isDateInToday(day) { return "Today, \(full)" }
+        if Calendar.current.isDateInYesterday(day) { return "Yesterday, \(full)" }
+        return full
+    }
+
+    private func timeRange(_ session: FocusSessionRecord) -> String {
+        let start = session.startedAt.formatted(date: .omitted, time: .shortened)
+        guard let end = session.endedAt else { return start }
+        return "\(start) – \(end.formatted(date: .omitted, time: .shortened))"
+    }
+
+    var body: some View {
+        List {
+            ForEach(days, id: \.day) { group in
+                Section {
+                    ForEach(group.sessions) { session in row(session) }
+                } header: {
+                    HStack {
+                        Text(dayTitle(group.day))
+                        Spacer()
+                        Text(formatDuration(store.dailyTotals[group.day] ?? 0)).monospacedDigit()
+                    }
+                }
+            }
+        }
+        .overlay { if store.sessions.isEmpty { ContentUnavailableView("No sessions yet", systemImage: "clock", description: Text("Completed focus sessions will appear here.")) } }
+        .confirmationDialog(
+            "Delete this session?",
+            isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
+            presenting: pendingDelete
+        ) { session in
+            Button("Delete", role: .destructive) { store.deleteSession(session) }
+        } message: { session in
+            Text("\(formatDuration(session.focusedDuration)) of \(store.taskTitle(for: session.taskID)) on \(session.startedAt.formatted(date: .abbreviated, time: .shortened)). This can’t be undone.")
+        }
+        .scrollContentBackground(.hidden)
+        .navigationTitle("History").frame(minWidth: 420, minHeight: 420)
+    }
+
+    private func row(_ session: FocusSessionRecord) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(store.taskTitle(for: session.taskID)).font(.body.weight(.medium))
+                Text(timeRange(session)).font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: 3) {
+                Text(formatDuration(session.focusedDuration)).font(.body.monospacedDigit())
+                Text(session.mode.title).font(.caption)
+                    .foregroundStyle(session.mode == .flowmodoro ? theme.flow : theme.pomodoro)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(theme.selected, in: Capsule())
+            }
+            Button { pendingDelete = session } label: { Image(systemName: "trash") }
+                .buttonStyle(.borderless)
+                .foregroundStyle(.secondary)
+                .help("Delete session")
+                .accessibilityLabel("Delete session")
+        }
+        .padding(.vertical, 4)
+        .contextMenu { Button("Delete Session…") { pendingDelete = session } }
+    }
+}
