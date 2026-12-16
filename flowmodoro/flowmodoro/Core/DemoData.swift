@@ -6,7 +6,10 @@ import SwiftData
 /// three years of sessions, so Statistics can be profiled at a realistic
 /// history size without touching the real database.
 enum DemoData {
+    /// Also on under XCTest: the tests are hosted in the app, which would
+    /// otherwise open the real database and resume the real running timer.
     static let isActive = CommandLine.arguments.contains("-demoData")
+        || ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
 
     static func container() throws -> ModelContainer {
         let container = try ModelContainer(
