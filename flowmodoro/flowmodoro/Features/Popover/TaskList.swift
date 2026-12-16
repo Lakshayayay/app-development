@@ -75,7 +75,7 @@ struct TaskRow: View {
 
     private var row: some View {
         HStack(spacing: 8) {
-            Button { store.toggleTask(task) } label: {
+            Button { withAnimation(reduceMotion ? nil : .snap) { store.toggleTask(task) } } label: {
                 Image(systemName: task.isCompleted ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(task.isCompleted ? theme.flow : theme.secondary)
                     .contentTransition(.symbolEffect(.replace))
@@ -130,7 +130,7 @@ struct TaskRow: View {
         }
         .padding(.vertical, 2) // was 5: the 22 pt checkbox target keeps the row height the same
         .padding(.horizontal, 3)
-        .background(isSelected ? theme.selected : Color.clear, in: RoundedRectangle(cornerRadius: 6))
+        .anchorPreference(key: SelectionBounds.self, value: .bounds) { isSelected ? $0 : nil }
         .overlay {
             RoundedRectangle(cornerRadius: 6)
                 .fill(theme.flow.opacity(isHovered ? 0.05 : 0))
@@ -146,7 +146,6 @@ struct TaskRow: View {
         }
         .onHover { isHovered = $0 }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.1), value: isHovered)
-        .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: isSelected)
         .contextMenu {
             if let onAddSubtask {
                 Button("Add Subtask") { onAddSubtask() }

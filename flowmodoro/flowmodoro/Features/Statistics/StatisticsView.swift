@@ -18,7 +18,9 @@ struct StatisticsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 HeroRow()
+                    .arrive(0)
                 HeatmapSection(cells: HeatmapCell.pastYear(store.dailyTotals), goal: goal)
+                    .arrive(1)
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {
                         Text("Focus cadence · \(periodName)").font(.headline)
@@ -39,7 +41,9 @@ struct StatisticsView: View {
                 }
                 .padding(16)
                 .flowCard()
+                .arrive(2)
                 TaskBreakdownSection(bars: taskBars(values))
+                    .arrive(3)
             }
             .padding(24)
         }
@@ -77,13 +81,20 @@ struct TaskBar: Identifiable, Equatable {
 private struct HeroRow: View {
     @Environment(\.flowTheme) private var theme
     @Environment(AppStore.self) private var store
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Ring and numbers start at zero and run up once, when the window opens.
+    @State private var counted = false
 
     var body: some View {
         HStack(spacing: 12) {
             VStack(spacing: 8) {
-                ProgressRing(progress: todayProgress, lineWidth: 8)
+                ProgressRing(progress: counted ? todayProgress : 0, lineWidth: 8)
                     .frame(width: 64, height: 64)
-                    .overlay { Text(formatDuration(store.todayTotal, style: .minutes)).font(.caption.weight(.semibold)) }
+                    .overlay {
+                        Text(formatDuration(counted ? store.todayTotal : 0, style: .minutes))
+                            .font(.caption.weight(.semibold))
+                            .contentTransition(.numericText())
+                    }
                 Text(todayProgress >= 1 ? "Today · Goal met" : "Today")
                     .font(.caption)
                     .foregroundStyle(todayProgress >= 1 ? theme.flow : theme.secondary)
@@ -94,7 +105,7 @@ private struct HeroRow: View {
 
             StatTile(
                 title: "Streak",
-                value: "\(store.streak.current) day\(store.streak.current == 1 ? "" : "s")",
+                value: "\(counted ? store.streak.current : 0) day\(store.streak.current == 1 ? "" : "s")",
                 detail: "Best \(store.streak.best)",
                 symbol: store.streak.current > 0 ? "flame.fill" : "flame",
                 tint: store.streak.current > 0 ? theme.streak : theme.secondary
@@ -102,12 +113,13 @@ private struct HeroRow: View {
             .padding(12)
             .frame(maxHeight: .infinity, alignment: .top)
             .flowCard()
-            StatTile(title: "This week", value: formatDuration(thisWeek), detail: weekTrend, symbol: "calendar", tint: theme.flow)
+            StatTile(title: "This week", value: formatDuration(counted ? thisWeek : 0), detail: weekTrend, symbol: "calendar", tint: theme.flow)
                 .padding(12)
                 .frame(maxHeight: .infinity, alignment: .top)
                 .flowCard()
         }
         .fixedSize(horizontal: false, vertical: true)
+        .onAppear { withAnimation(reduceMotion ? nil : .phase.delay(0.15)) { counted = true } }
     }
 
     private var todayProgress: Double {
@@ -146,7 +158,9 @@ struct StatTile: View {
                 if let symbol { Image(systemName: symbol).foregroundStyle(tint) }
                 Text(title).font(.caption).foregroundStyle(.secondary)
             }
-            Text(value).font(.title3.monospacedDigit().weight(.medium))
+            Text(value)
+                .font(.title3.monospacedDigit().weight(.medium))
+                .contentTransition(.numericText())
             if let detail { Text(detail).font(.caption2).foregroundStyle(.secondary) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

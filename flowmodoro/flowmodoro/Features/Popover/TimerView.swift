@@ -79,6 +79,9 @@ struct TimerView: View {
                         .frame(width: Self.ring, height: Self.ring)
                         .rotationEffect(.degrees(-90))
                         .opacity(isPaused ? 0.5 : 1)
+                        // Innermost wins: a phase change springs to its new
+                        // position and color, a plain tick stays linear.
+                        .transaction(value: store.timer.phase) { $0.animation = reduceMotion ? nil : .phase }
                         .animation(reduceMotion ? nil : .linear(duration: 1), value: progress)
                         // Each Flowmodoro hour is a new view, so the ring restarts
                         // from empty instead of animating backwards around the
@@ -98,7 +101,7 @@ struct TimerView: View {
                             // this only rolls on a real discontinuity (start,
                             // stop, skip) — a normal per-second tick hard-swaps,
                             // the way a real clock does.
-                            .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: store.timer.phase)
+                            .animation(reduceMotion ? nil : .phase, value: store.timer.phase)
 
                         Text(subtitle)
                             .font(.system(size: 13, weight: .medium))
@@ -240,7 +243,7 @@ struct TimerView: View {
                 }
             }
         }
-        .animation(reduceMotion ? nil : .snappy(duration: 0.25), value: store.timer.phase)
+        .animation(reduceMotion ? nil : .snap, value: store.timer.phase)
     }
 
     /// One stable identity per role (primary/stop/skip/dismiss) across every

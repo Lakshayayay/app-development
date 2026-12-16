@@ -5,6 +5,7 @@ struct PopoverView: View {
     @Environment(\.flowTheme) private var theme
     @Environment(AppStore.self) private var store
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showingNewTask = false
     @State private var completedExpanded = false
     @State private var confirmingResetToday = false
@@ -36,6 +37,8 @@ struct PopoverView: View {
             footer
         }
         .padding(18)
+        .animation(reduceMotion ? nil : .phase, value: store.timer.phase)
+        .settleIn()
         .frame(width: 396)
         .fixedSize(horizontal: false, vertical: true)
         .alert("Flowmodora", isPresented: Binding(get: { store.alertMessage != nil }, set: { if !$0 { store.alertMessage = nil } })) {
@@ -47,6 +50,7 @@ struct PopoverView: View {
         HStack {
             Text(store.timer.phase == .idle ? "Ready to focus" : phaseTitle)
                 .font(.system(size: 19, weight: .semibold, design: .rounded))
+                .contentTransition(.opacity)
             Spacer()
             Picker("Mode", selection: Binding(get: { store.settings.selectedMode }, set: store.setMode)) {
                 ForEach(FocusMode.allCases) { mode in Text(mode.title).tag(mode) }
@@ -63,14 +67,16 @@ struct PopoverView: View {
             HStack {
                 Text("TASKS").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 Spacer()
-                Button { withExpandCollapse { showingNewTask = true } } label: {
+                Button { withExpandCollapse { showingNewTask.toggle() } } label: {
                     Image(systemName: "plus")
+                        .rotationEffect(.degrees(showingNewTask ? 45 : 0))
                         .frame(width: 24, height: 24)
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
                 .glassEffect(.regular.interactive(), in: .circle)
-                .help("New task")
+                .help(showingNewTask ? "Close" : "New task")
+                .accessibilityLabel(showingNewTask ? "Close new task field" : "New task")
             }
             // Only top-level tasks (domains) list directly; subtasks render
             // inside their domain's TaskGroup.
@@ -98,7 +104,9 @@ struct PopoverView: View {
                     VStack(spacing: 2) {
                         ForEach(activeTasks) { task in TaskGroup(task: task) }
                     }
-                    .animation(.expandCollapse, value: activeTasks.map(\.id))
+                    .animation(reduceMotion ? nil : .expandCollapse, value: activeTasks.map(\.id))
+                    .backgroundPreferenceValue(SelectionBounds.self) { SelectionHighlight(anchor: $0) }
+                    .animation(reduceMotion ? nil : .snap, value: store.settings.selectedTaskID)
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 .frame(minHeight: 106, maxHeight: 250)
@@ -163,6 +171,7 @@ struct PopoverView: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 10)
                 .flowCard(fill: theme.restSoft, border: theme.rest)
+                .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .bottom)))
             }
             TimerView()
         }

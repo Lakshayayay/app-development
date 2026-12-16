@@ -55,3 +55,69 @@ extension View {
     /// outward inset keeps a text field's focus ring from being cut off.
     func dropdownClip() -> some View { clipShape(Rectangle().inset(by: -4)) }
 }
+
+/// The popover content settles in from the top each time it opens. Keyframes
+/// rest at "visible", so content can never be left hidden if this doesn't run.
+private struct SettleIn: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var openings = 0
+
+    func body(content: Content) -> some View {
+        content
+            .keyframeAnimator(initialValue: 1.0, trigger: openings) { view, progress in
+                view
+                    .opacity(progress)
+                    .scaleEffect(0.97 + 0.03 * progress, anchor: .top)
+            } keyframes: { _ in
+                MoveKeyframe(0.0)
+                SpringKeyframe(1.0, duration: 0.3, spring: .snappy)
+            }
+            .onAppear { if !reduceMotion { openings += 1 } }
+    }
+}
+
+/// Cards arrive one after another when a window opens.
+private struct Arrive: ViewModifier {
+    let order: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hasArrived = false
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(hasArrived || reduceMotion ? 1 : 0)
+            .offset(y: hasArrived || reduceMotion ? 0 : 10)
+            .onAppear { withAnimation(.phase.delay(Double(order) * 0.06)) { hasArrived = true } }
+    }
+}
+
+extension View {
+    func settleIn() -> some View { modifier(SettleIn()) }
+    func arrive(_ order: Int) -> some View { modifier(Arrive(order: order)) }
+}
+
+/// The selected task row reports its bounds; one highlight behind the whole
+/// list draws there, so it slides from row to row instead of blinking.
+struct SelectionBounds: PreferenceKey {
+    static var defaultValue: Anchor<CGRect>? { nil }
+
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = value ?? nextValue()
+    }
+}
+
+struct SelectionHighlight: View {
+    @Environment(\.flowTheme) private var theme
+    let anchor: Anchor<CGRect>?
+
+    var body: some View {
+        GeometryReader { proxy in
+            if let anchor {
+                let row = proxy[anchor]
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(theme.selected)
+                    .frame(width: row.width, height: row.height)
+                    .offset(x: row.minX, y: row.minY)
+            }
+        }
+    }
+}

@@ -3,6 +3,7 @@ import SwiftUI
 struct HistoryView: View {
     @Environment(\.flowTheme) private var theme
     @Environment(AppStore.self) private var store
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var pendingDelete: FocusSessionRecord?
 
     /// store.sessions is already newest first, and grouping keeps that order.
@@ -56,7 +57,9 @@ struct HistoryView: View {
             isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
             presenting: pendingDelete
         ) { session in
-            Button("Delete", role: .destructive) { store.deleteSession(session) }
+            Button("Delete", role: .destructive) {
+                withAnimation(reduceMotion ? nil : .phase) { store.deleteSession(session) }
+            }
         } message: { session in
             Text("\(formatDuration(session.focusedDuration)) of \(store.taskTitle(for: session.taskID)) on \(session.startedAt.formatted(date: .abbreviated, time: .shortened)). This can’t be undone.")
         }
