@@ -1,0 +1,6 @@
+schemaVersion: 1
+enabledWorkflows: ["macos", "debugging"]
+sentryDisabled: true
+sessionDefaults:
+  projectPath: ./flowmodoro/flowmodoro.xcodeproj
+  scheme: flowmodoro
