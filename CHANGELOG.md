@@ -2,6 +2,33 @@
 
 All notable changes to Flowmodora are documented here.
 
+## [Unreleased]
+
+### Added
+
+- Ocean, Forest and Rose themes beside Purple, Coffee and Graphite.
+- Clear / Frosted / Solid glass, with windows that show the desktop through.
+- Theme preview cards in Settings and a Theme submenu in the popover.
+- Motion for timer phase changes, task selection, the Statistics window and
+  History deletes.
+
+### Changed
+
+- Popover, Statistics and History follow the Figma layouts more closely:
+  bordered cards, one card per day in History, a visible dial glow.
+- Source files are grouped by screen; documentation and screenshots trimmed to
+  what is current (earlier screenshots remain in git history).
+
+### Fixed
+
+- A running timer used about 15% of a CPU core after the popover had been
+  opened; it now uses about 2%.
+- History, Statistics and Settings turned flat grey when unfocused.
+- The timer's progress arc was drawn wider than its track.
+- The Today ring showed "1m" with nothing focused.
+- The Purple illustrations had an opaque grey background.
+- Running the tests could open the real database and timer.
+
 ## [2.0.0] — 2026-11-07
 
 ### Added

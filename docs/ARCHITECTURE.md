@@ -44,6 +44,26 @@ timestamps and pause-adjusted values.
 The app is marked `LSUIElement` so it behaves as a menu-bar utility instead
 of occupying the Dock.
 
+## Source layout
+
+Everything lives in `flowmodoro/flowmodoro/`. The Xcode project uses
+folder-synced groups, so a new file needs no project-file edit.
+
+```text
+flowmodoroApp.swift   scenes: menu-bar popover + History, Statistics, Settings
+Core/                 store, timer engine, models, statistics, backup, services
+DesignSystem/         theme palettes and scene styling, motion, card, artwork
+Features/
+  MenuBar/            status label and right-click menu
+  Popover/            header and task list, timer ring, Pomodoro plan card
+  History/
+  Statistics/         screen, heatmap, charts
+  Settings/           settings form and theme picker
+Debug/                preview mode (Debug builds only)
+```
+
+How the app looks and moves is in [`DESIGN.md`](DESIGN.md).
+
 ## Data model
 
 ### FocusTask
@@ -171,6 +191,34 @@ the popover was closed or the Mac was asleep.
 Run: `xcodebuild test -project flowmodoro/flowmodoro.xcodeproj -scheme
 flowmodoro -destination 'platform=macOS' -only-testing:flowmodoroTests`
 
+The tests are hosted inside the app, so `DemoData.isActive` is also true under
+XCTest: a test run never opens the real database or resumes the real timer.
+
+### Checking the UI
+
+The menu-bar popover can't be opened from a script. Debug builds have a
+preview mode (`Debug/PreviewMode.swift`) that opens the popover content and
+the three windows as ordinary windows, saves a picture of each and quits. It
+needs no Screen Recording permission.
+
+It only runs in a build with a `.preview` bundle ID, so it gets its own
+sandbox and can't change the installed app's preferences. Every argument needs
+a value (macOS reads them in pairs):
+
+```sh
+xcodebuild build -project flowmodoro/flowmodoro.xcodeproj -scheme flowmodoro \
+  -derivedDataPath .derivedData PRODUCT_BUNDLE_IDENTIFIER=lakshayorg.flowmodoro.preview
+.derivedData/Build/Products/Debug/Flowmodora.app/Contents/MacOS/Flowmodora \
+  -demoData -preview -shots "purple/frosted/light/focus;coffee/clear/dark/break" \
+  -only popover,settings
+```
+
+A shot is `theme/glass/appearance/phase`, with phase one of `idle`, `pomodoro`,
+`focus`, `suggested`, `break`, `empty`. Add `-backdrop YES` to put a test
+wallpaper behind each window and judge the glass. The pictures land in
+`~/Library/Containers/lakshayorg.flowmodoro.preview/Data/tmp/preview/`. A
+window that loses focus mid-capture draws its buttons grey: retake it.
+
 ## Performance
 
 A Debug-only `-demoData` launch flag (`Core/DemoData.swift`) runs the app on
@@ -197,6 +245,24 @@ AppleScript/System Events (a status-item click is scriptable, but the
 popover it opens exposes no AX window — `windows` returns 0 right after the
 click). These numbers still need to be gathered by hand: start a timer, run
 S2/S3, then open Statistics and sweep the pointer for S4.
+
+### Cost by version
+
+Measured 2026-12-16 on an 8 GB Mac: Release optimisation, three years of demo
+data, 30 s samples, one instance. CPU is a share of one core. Original is v2.0
+(`d887637`), "first Figma pass" is `9fa292a`. The popover was hosted in a test
+window, since a script can't open the menu-bar one.
+
+| Situation | Original | First Figma pass | Now |
+|---|---|---|---|
+| Idle | 0.0%, 28 MB | 0.3%, 28 MB | 0.0%, 28 MB |
+| Timer running, popover never opened | 1.5%, 30 MB | 2.2%, 29 MB | 1.8%, 29 MB |
+| Timer running, popover open | 14.9%, 39 MB | 21.8%, 49 MB | 2.2%, 40 MB |
+| Timer running, popover closed again | 15.1%, 40 MB | 15.5%, 40 MB | 2.2%, 40 MB |
+| Statistics open | 18.1%, 88 MB | 3.1%, 62 MB | 2.0%, 61 MB |
+
+The glass blur is drawn by macOS (WindowServer), whose readings were too noisy
+from other activity to attribute to this app.
 
 ## Decisions log
 
@@ -304,7 +370,7 @@ Append a new entry here whenever a non-obvious technical call is made.
   sessions per owner rather than mutating a stored total.
 
 ### One shared curve, one shared animation call, one shared clip — for every dropdown
-- Decision (`Features/UI/SpringButtonStyle.swift`): every dropdown in the
+- Decision (`DesignSystem/Motion.swift`): every dropdown in the
   popover — subtask checklists, the Completed section, both new-task
   fields, and the Pomodoro plan card, which is the reference for how this
   should feel — shares three things: `Animation.expandCollapse`
@@ -438,3 +504,31 @@ Append a new entry here whenever a non-obvious technical call is made.
 - Trade-off: both image and text children remain in the `HStack` (with the
   unused image transparent) because conditional status-item view structure
   previously caused an `NSStatusItem` Auto Layout CPU hang.
+
+### Theme, glass and appearance are applied once per scene
+- Decision: every scene root goes through `.flowScene(store)`
+  (`DesignSystem/FlowTheme.swift`), which puts one `FlowThemePalette` in the
+  environment. Glass changes the palette's card opacity and the tint over the
+  blur, so no view knows which glass level is set.
+- Reason: the previous build painted an 88% solid color over the system glass
+  (100% in the other windows), so the app read as an opaque block.
+- Theme and glass are local preferences in `UserDefaults`, deliberately not
+  part of backups.
+
+### One highlight for the selected task
+- Decision: the selected row reports its bounds through a preference
+  (`SelectionBounds`) and the list draws a single highlight behind all rows.
+- Reason: a highlight inside each row is clipped by that row's dropdown clip,
+  so it could only blink from row to row, never slide.
+
+### The dial is drawn in code
+- Decision: track and progress arc are two circles sharing one diameter; only
+  the tick marks are artwork.
+- Reason: with the track as a separate image the arc was 6 pt wider than it,
+  which showed as a second ring.
+
+### No animation between timer ticks
+- Decision: the ring jumps once a second; only phase changes spring.
+- Reason: a 1 s linear animation redrew the popover at full frame rate the
+  whole time a timer ran, including after the popover was closed (about 15% of
+  a core), to move the arc by less than half a point.

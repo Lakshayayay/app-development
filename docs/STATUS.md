@@ -11,15 +11,16 @@ A native macOS menu-bar focus timer (Flowmodoro + Pomodoro), local-only. See the
 instructions and `ARCHITECTURE.md` (this same folder) for how each
 subsystem works and why specific technical calls were made.
 
-## v2 design refresh review build
+## Current state
 
-The native review build includes Purple, Coffee, and Graphite in System, Light, and Dark appearances. The popover, timer dial and controls, Statistics, History, and Settings use the shared palette. Purple is the default, and the local theme choice is independent of the existing appearance setting and backup contents.
+Six themes (Purple, Coffee, Graphite from Figma; Ocean, Forest, Rose added in
+code), each in light and dark, with Clear / Frosted / Solid glass. Settings has
+a preview card for every theme. Phase changes, the task selection and the
+Statistics window animate, and Reduce Motion / Reduce Transparency are
+honoured. Design details: [`DESIGN.md`](DESIGN.md).
 
-Debug and Release builds succeeded, and all 32 tests passed with the test host launched using `-demoData`. The tests cover timer behavior, backup round-tripping, and preservation of recorded hours and streaks when changing the theme. A read-only comparison across the Release restart matched the stored tasks, sessions, settings, and active Flowmodoro timer snapshot.
-
-Short macOS `top` samples on the development Mac measured 2.7% average CPU and 21 MB of memory during background focus in the fresh Release process. The previous installed process averaged 28.2% CPU and 73 MB before restart. The redesigned Debug demo at idle averaged 0.01% CPU, used 27 MB, and logged no new idle wakeups in its sample. These samples reflect one restart and one Mac. Full visual, motion, and accessibility acceptance remains pending after desktop capture timed out.
-
-See the [v2 handoff](journey/v2/figma-redesign-handoff/HANDOFF_BRIEF.md#native-implementation) for the Figma sources, artwork mapping, and review checklist.
+Not yet checked by eye: how the glass looks over a real wallpaper, and how the
+menu-bar popover feels opening and closing.
 
 ## Product principles (non-negotiable)
 
@@ -110,9 +111,9 @@ If the answer isn't obviously yes, simplify.
   uncomplete, completed tasks collapse under a disclosure, each row shows
   a single duration when today's and lifetime focused time are equal or
   both (with a tooltip) when they differ, and every pressable control
-  (checkbox, row, new-task button, footer) gives spring-press feedback.
-- The footer's Today and overflow controls have 20% larger type/glyphs and
-  minimum hit targets without changing the popover's width or control order.
+  (checkbox, row, footer) gives spring-press feedback.
+- The footer's Today summary has a minimum hit target; the overflow menu is a
+  glass circle button.
 - Right-click a task for a checklist of timeable subtasks (one level, see
   Product principles) — a subtask can be selected, timed, and completed
   exactly like a task, and its focused time rolls up into its domain's
@@ -142,7 +143,10 @@ If the answer isn't obviously yes, simplify.
 - Statistics heatmap: month and weekday labels, a Less→More legend, an
   entrance wave and hover pop (both off under Reduce Motion), today ring —
   all in the accent color's existing opacity ramp.
-- Native Liquid Glass UI (`.glassEffect`, `.buttonStyle(.glass)`) throughout.
+- Liquid Glass on controls, translucent material behind content, adjustable
+  in Settings (Clear / Frosted / Solid).
+- Six themes with a visual picker in Settings and a Theme submenu in the
+  popover's overflow menu.
 - App identity: name, icon, accent color, cleaned `Info.plist`.
 - Notifications, launch-at-login, light/dark/system appearance. A break end
   repeats the native Glass chime for up to 10 seconds (or until the menu-bar

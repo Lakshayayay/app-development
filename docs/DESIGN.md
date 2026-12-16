@@ -1,0 +1,84 @@
+# Flowmodora design reference
+
+How the app looks and moves, and where the source designs live. For why the
+code is built the way it is, see [`ARCHITECTURE.md`](ARCHITECTURE.md).
+
+## Source of truth
+
+Figma file [Flowmodora — Brand & macOS UI/UX](https://www.figma.com/design/lQTJ6KVJopgz8cLbGEHZib)
+(`fileKey: lQTJ6KVJopgz8cLbGEHZib`). The code is the source of truth for timer
+rules, recorded totals and anything Figma doesn't cover.
+
+| What | Node |
+|---|---|
+| Popover states, Purple light and dark | `9:433` |
+| Statistics, History, Settings, Purple | `11:397` |
+| Coffee light / dark | `25:1720` / `25:2478` |
+| Graphite light / dark | `25:3236` / `25:3994` |
+| Motion and materials notes | `28:2320` |
+| Clickable timer journey | `29:2335` |
+| Foundations (colors, type) | `4:333` |
+| Components: TimerRing, GlassActionButton, TaskRow | `6:309`, `5:21`, `5:161` |
+| Illustrations: empty (Purple), break (Purple) | `4:503`, `4:504` |
+| Illustrations: Coffee empty/break, Graphite empty/break | `21:940`, `21:941`, `21:942`, `21:943` |
+| App icon | `4:564` |
+
+## Themes
+
+Six themes, each with light and dark. Every color lives in
+`FlowThemePalette` (`DesignSystem/FlowTheme.swift`); views never use literal
+colors.
+
+- **Purple** (default), **Coffee**, **Graphite** come from Figma, with their
+  own illustrations.
+- **Ocean**, **Forest**, **Rose** were added in code, not Figma. They tint the
+  Graphite arc-and-orb artwork (`ThemeArtwork`).
+
+The test `everyPaletteKeepsTextReadable` checks every text/background pairing
+in all twelve palettes at 4.5:1. A new theme must pass it.
+
+## Glass
+
+Following Apple's [Materials](https://developer.apple.com/design/human-interface-guidelines/materials)
+guidance: Liquid Glass is for controls, standard blurred materials sit behind
+content, and glass is never stacked on glass.
+
+| Setting | Window tint over blur | Cards | Blur behind windows |
+|---|---|---|---|
+| Clear | 0.12 | 0.35 | ultra-thin |
+| Frosted (default) | 0.35 | 0.55 | thin |
+| Solid | 1.00 | 1.00 | none |
+
+- The popover is already system glass; the app only tints it.
+- History, Statistics and Settings keep their blur when unfocused
+  (`materialActiveAppearance(.active)`); by default macOS turns it flat grey.
+- Reduce Transparency always behaves as Solid.
+- Liquid Glass is used on the timer buttons, **+**, **⋯**, the create buttons
+  and the chart readout. Cards, rows and charts are content, so they don't.
+
+## Motion
+
+Three springs, none of them bouncy (`DesignSystem/Motion.swift`):
+
+| Name | Length | Used for |
+|---|---|---|
+| `snap` | 0.22 s | Selection, button swaps, checkmarks, the + turning |
+| `phase` | 0.35 s | Timer phase changes, theme and glass changes, cards arriving |
+| `expandCollapse` | 0.34 s | Every dropdown in the popover |
+
+- The ring steps once a second and springs only when the phase changes. A step
+  is under half a point, so it isn't animated.
+- No endless loops; an idle app does no animation work.
+- Reduce Motion turns movement off.
+- macOS opens and closes the menu-bar window itself. The app only settles the
+  content in on open.
+
+## Where the app differs from Figma
+
+- Tasks sit above the timer ring, as in earlier versions.
+- Native toggles, steppers, menus and SF fonts.
+- "By task" uses one bar color; Figma's mixed colors don't stand for anything.
+- The timed task row keeps its time in the primary text color (the accent
+  fails 4.5:1 on the selected tint).
+- The Purple illustrations are Figma's vectors with the grey export background
+  removed.

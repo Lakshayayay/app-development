@@ -16,25 +16,16 @@
 A quiet little timer that lives in your Mac's menu bar, so you can focus on
 one thing at a time — and actually see where your hours go.
 
-## What’s new in 2.0
+## Latest
 
-### Breaks you can’t miss
+- **Six themes** — Purple, Coffee, Graphite, Ocean, Forest and Rose, in light
+  and dark, picked from preview cards in Settings.
+- **Adjustable glass** — Clear, Frosted or Solid. Your wallpaper shows through,
+  and Reduce Transparency is respected.
+- **Smoother motion** — the ring glides between states, the selection slides
+  from task to task, and Statistics assembles as it opens.
 
-When a break ends, the native **Glass** chime repeats for up to 10 seconds.
-Click the menu-bar item, use a global shortcut, or turn Sounds off to stop it
-early. It plays at the app’s maximum volume, while still respecting your Mac’s
-output volume and mute setting.
-
-### `BREAK`, at a glance
-
-The menu bar now says `BREAK 4:32` during a running break, `BREAK` when the
-focus clock is hidden, and `BREAK READY` before a suggested break. A hidden
-focus timer still uses the steaming-cup hint; a break no longer looks like one.
-
-### Easier to hit
-
-The footer’s Today summary and overflow menu are 20% larger, with matching
-minimum hit targets. The popover’s width, order, and calm rhythm stay the same.
+Release by release: [CHANGELOG.md](CHANGELOG.md).
 
 ## What it is
 
@@ -67,60 +58,48 @@ No account, no sign-up, no internet connection required.
 
 ## A quick tour
 
-From the first click to a year of history — every screen below is the real app,
-shown with demo data. Steps 1, 4 and 5 are v2.0; the others are from v1.0.
+Every picture is the real app with demo data.
 
-**1. Click the menu bar icon.** Your tasks, a timer ring and today's total
-appear right where you are. Pick a task, choose Flowmodoro or Pomodoro in the
-corner, and you're ready.
+**1. Click the menu bar icon.** Your tasks, the timer ring and today's total
+appear right where you are. Pick a task, choose Flowmodoro or Pomodoro, and
+press play.
 
 <p align="center">
-  <img src="docs/journey/v2/01-popover.png" width="340" alt="The popover: task list, idle timer ring and play button"/>
+  <img src="docs/images/popover.png" width="340" alt="The popover: task list, idle timer ring and play button"/>
 </p>
 
-**2. Right-click a task.** Add a subtask, reset just that row's time, or
-delete it. Delete always asks first, and the hours you already focused stay
-in your history.
+**2. Work.** Flowmodoro counts up, and the same time ticks on the task row and
+in the menu bar. Right-click a task to add a checklist of timeable subtasks,
+reset just that row's time, or delete it (your recorded hours stay).
 
 <p align="center">
-  <img src="docs/journey/v1/02-right-click.png" width="340" alt="Right-click menu on a task: Add Subtask, Reset Time, Delete Task"/>
+  <img src="docs/images/focus.png" width="340" alt="A running focus session with pause and stop buttons"/>
 </p>
 
-**3. Break big tasks into a checklist.** Subtasks are timeable too — their
-time rolls up into the task above.
+**3. Stop when you naturally stop.** Your break is worked out from how long you
+actually focused. Start it, or dismiss it.
 
 <p align="center">
-  <img src="docs/journey/v1/03-subtasks.png" width="340" alt="Thesis expanded to show two subtasks, one selected"/>
+  <img src="docs/images/break-ready.png" width="340" alt="Break ready: the earned break with start and dismiss buttons"/>
+  <img src="docs/images/break.png" width="340" alt="A running break with pause and skip buttons"/>
 </p>
 
-**4. Press play.** Flowmodoro counts up while you work, and the same time
-ticks on the task row and in the menu bar.
+**4. See where your hours went.** Today's ring, your streak, a year-long
+heatmap, and charts by week, month, year or all time.
 
 <p align="center">
-  <img src="docs/journey/v2/02-focus.png" width="340" alt="A running focus session with pause and stop buttons"/>
+  <img src="docs/images/statistics.png" width="640" alt="Statistics: today ring, streak, year heatmap and weekly chart"/>
 </p>
 
-**5. Stop when you naturally stop.** Your break is worked out from how long
-you actually focused — start it, or skip it.
+**5. Make it yours.** Pick a theme, how see-through it is, and your timer
+lengths. Point it at a folder (iCloud Drive works well) for automatic backups.
 
 <p align="center">
-  <img src="docs/journey/v2/03-break-ready.png" width="340" alt="Break ready: a suggested break with start and dismiss buttons"/>
-  <img src="docs/journey/v2/04-break.png" width="340" alt="A running break with pause and skip buttons"/>
+  <img src="docs/images/settings.png" width="420" alt="Settings: theme cards, transparency and appearance"/>
 </p>
 
-**6. See where your hours went.** Today's ring, your streak, a year-long
-heatmap (hover a day for its total), and charts by week, month, year or
-all time.
-
 <p align="center">
-  <img src="docs/journey/v1/06-statistics.png" width="700" alt="The statistics window with the Past year heatmap and a weekly bar chart"/>
-</p>
-
-**7. Make it yours — and back it up.** Tune the timers, pick a daily goal, and
-point Flowmodora at a folder (iCloud Drive works well) for automatic backups.
-
-<p align="center">
-  <img src="docs/journey/v1/07-settings-backup.png" width="420" alt="Settings: focus options and the Backup section"/>
+  <img src="docs/images/themes.png" width="700" alt="The popover in all six themes"/>
 </p>
 
 ## Features
@@ -145,8 +124,9 @@ point Flowmodora at a folder (iCloud Drive works well) for automatic backups.
   computed entirely on your device.
 - **Gentle nudges** — optional notifications and sounds when an interval
   ends; the Glass chime repeats for up to 10 seconds at break end until you
-  acknowledge it. Launch-at-login and light/dark/system appearance are all
-  in Settings.
+  acknowledge it. Launch-at-login and notifications are in Settings.
+- **Themes and glass** — six themes, three glass levels, and light, dark or
+  system appearance.
 - **Your data, your machine** — everything above works fully offline,
   and nothing ever leaves your Mac unless you choose a backup folder.
 - **Automatic backups** — pick a folder once (iCloud Drive is suggested)
@@ -180,9 +160,9 @@ TimerEngine      SwiftData          system services
   right-click context menu on the status item, since `MenuBarExtra` has no
   secondary-click API of its own).
 - **Swift Charts** renders the statistics graphs.
-- **Liquid Glass** (`.glassEffect`) throughout the popover's controls, with
-  identity-preserving transitions so buttons *morph* between states (play →
-  pause → stop) instead of cross-fading.
+- **Liquid Glass** (`.glassEffect`) on the controls, with identity-preserving
+  transitions so buttons *morph* between states (play → pause → stop) instead
+  of cross-fading, over translucent material behind the content.
 - The app is `LSUIElement`, so it never touches the Dock — a true
   background utility.
 
@@ -215,9 +195,10 @@ TimerEngine      SwiftData          system services
   and zero notification permissions required —
   the timer's timestamp math and statistics calculations are validated in
   complete isolation from the outside world.
-- Full internal docs in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and
-  [`docs/STATUS.md`](docs/STATUS.md), including a running decisions log of
-  *why* things were built this way, not just what was built.
+- Internal docs: [`ARCHITECTURE.md`](docs/ARCHITECTURE.md) (source layout and
+  a running log of *why*), [`DESIGN.md`](docs/DESIGN.md) (themes, glass,
+  motion, Figma sources) and [`STATUS.md`](docs/STATUS.md) (what's built and
+  what's out of scope).
 
 ## Build it yourself
 
@@ -226,21 +207,22 @@ scheme on macOS. No API keys or accounts are needed — it runs fully
 offline out of the box.
 
 For safe visual checks, build Debug and launch with `-demoData`; it uses an
-in-memory store and a separate defaults suite.
+in-memory store and a separate defaults suite. To photograph every screen, see
+[Checking the UI](docs/ARCHITECTURE.md#checking-the-ui).
 
 ## How it started
 
 The September 17 sketches are kept as history, not deleted:
 
 <p align="center">
-  <img src="docs/journey/v0-early/menu-bar.jpg" width="30%" alt="Early menu bar concept"/>
-  <img src="docs/journey/v0-early/popover-timer.jpg" width="30%" alt="Early timer popover"/>
-  <img src="docs/journey/v0-early/statistics.jpg" width="30%" alt="Early statistics concept"/>
+  <img src="docs/images/history/menu-bar.jpg" width="30%" alt="Early menu bar concept"/>
+  <img src="docs/images/history/popover-timer.jpg" width="30%" alt="Early timer popover"/>
+  <img src="docs/images/history/statistics.jpg" width="30%" alt="Early statistics concept"/>
 </p>
 
 ## Changelog and roadmap
 
-See [CHANGELOG.md](CHANGELOG.md) for release notes. Not built yet: a widget,
+Not built yet: a widget,
 a dedicated accessibility pass, Swift 6 strict concurrency migration, and real
 UI-test automation for the `MenuBarExtra`; [STATUS.md](docs/STATUS.md) has the
 current boundaries. This repository has no license file yet; choose one before
