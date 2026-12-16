@@ -1,0 +1,25 @@
+<svg width="240" height="180" viewBox="0 0 240 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Illustration/EmptyFocus">
+<g id="Generated illustration">
+<g id="ripple-arcs">
+<path id="Vector" d="M67 128C42 137 62 155 120 155C178 155 198 137 173 128" stroke-width="2" stroke-linecap="round" stroke="#E8E1FF"/>
+<path id="Vector_2" d="M83 128C65 134 79 146 120 146C161 146 175 134 157 128" stroke-width="2" stroke-linecap="round" stroke="#E8E1FF"/>
+<path id="Vector_3" d="M99 132C89 136 101 140 120 140C139 140 151 136 141 132" stroke-width="2" stroke-linecap="round" stroke="#6D4AFF" stroke-opacity="0.24"/>
+</g>
+<g id="floating-stone">
+<path id="Vector_4" d="M71 86C71 67 92 57 118 58C142 59 164 70 169 87C175 107 154 122 122 122C91 122 69 110 71 86Z" fill="#E8E1FF"/>
+<path id="Vector_5" d="M71 86C75 99 97 106 122 105C147 104 164 98 169 87C175 107 154 122 122 122C91 122 69 110 71 86Z" fill="#6D4AFF" fill-opacity="0.18"/>
+<path id="Vector_6" d="M76 102C88 112 106 116 124 115C144 115 159 109 167 101C161 115 144 122 122 122C101 122 84 116 76 102Z" fill="#6D4AFF" fill-opacity="0.12"/>
+<path id="Vector_7" d="M82 79C87 67 105 63 120 65C138 66 152 72 156 80C159 89 140 96 119 95C96 94 78 89 82 79Z" fill="white" fill-opacity="0.55"/>
+<path id="Vector_8" d="M84 78C90 70 102 67 113 68" stroke-width="2" stroke-linecap="round" stroke="white" stroke-opacity="0.65"/>
+<path id="Vector_9" d="M122 88C127.523 88 132 86.6569 132 85C132 83.3431 127.523 82 122 82C116.477 82 112 83.3431 112 85C112 86.6569 116.477 88 122 88Z" fill="#6D4AFF" fill-opacity="0.16"/>
+</g>
+<g id="tiny-sprout">
+<path id="Vector_10" d="M122 84C122 74 122 65 129 57" stroke-width="2.5" stroke-linecap="round" stroke="#129A6D"/>
+<path id="Vector_11" d="M125 64C123 52 132 45 147 44C145 57 138 66 125 64Z" fill="#129A6D"/>
+<path id="Vector_12" d="M122 74C111 74 105 68 104 60C115 59 123 64 122 74Z" fill="#129A6D" fill-opacity="0.65"/>
+<path id="Vector_13" d="M128 60L138 51" stroke-width="1.25" stroke-linecap="round" stroke="#E8E1FF" stroke-opacity="0.6"/>
+</g>
+</g>
+</g>
+</svg>

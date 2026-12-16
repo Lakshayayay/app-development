@@ -1,0 +1,25 @@
+<svg width="240" height="180" viewBox="0 0 240 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Illustration/BreakTea">
+<g id="Generated illustration">
+<g id="steam">
+<path id="Vector" d="M94 69C79 57 102 51 95 38C92 33 87 30 89 24" stroke-width="9" stroke-linecap="round" stroke="#C9F4E3"/>
+<path id="Vector_2" d="M116 67C130 55 106 49 115 36C119 30 126 28 123 20" stroke-width="5" stroke-linecap="round" stroke="#129A6D"/>
+<path id="Vector_3" d="M137 73C146 66 137 60 139 54" stroke-width="6" stroke-linecap="round" stroke="#C9F4E3"/>
+</g>
+<g id="floating-mint-leaf">
+<path id="Vector_4" d="M143 43C139 33 145 24 160 25C161 38 153 46 143 43Z" fill="#129A6D"/>
+<path id="Vector_5" d="M143 43L153 32" stroke-width="1.8" stroke-linecap="round" stroke="#C9F4E3"/>
+</g>
+<g id="mug-handle">
+<path id="Vector_6" d="M148 91H161C177 91 184 100 184 113C184 129 172 139 151 139L149 128C165 128 173 123 173 113C173 106 169 102 161 102H148V91ZM159 102H161C169 102 173 106 173 113C173 123 165 128 149 128L151 102H159Z" fill-rule="evenodd" clip-rule="evenodd" fill="#EA5837"/>
+</g>
+<g id="ceramic-mug">
+<path id="Vector_7" d="M69 87C69 83 71.6667 81 77 81H149C154.333 81 157 83 157 87L153 132C152 149 139 159 122 159H104C86 159 74 149 73 132L69 87Z" fill="#EA5837"/>
+<path id="Vector_8" d="M77 86C77 81 93 78 113 78C133 78 149 81 149 86C149 91 133 95 113 95C93 95 77 91 77 86Z" fill="#C9F4E3"/>
+<path id="Vector_9" d="M84 88C88 85 99 83 113 83C127 83 138 85 142 88C135 90 125 91 113 91C101 91 91 90 84 88Z" fill="#129A6D"/>
+<path id="Vector_10" d="M81 103L83 124" stroke-width="4" stroke-linecap="round" stroke="#C9F4E3"/>
+<path id="Vector_11" d="M96 151C101 153 106 154 113 154C120 154 125 153 130 151L129 158C124 160 119 161 113 161C107 161 102 160 97 158L96 151Z" fill="#6D4AFF"/>
+</g>
+</g>
+</g>
+</svg>

@@ -201,7 +201,8 @@ func formatDuration(_ duration: TimeInterval, style: DurationStyle = .compact) -
         if minutes > 0 { return "\(minutes)m" }
         return "\(remainingSeconds)s"
     case .minutes:
-        return "\(max(1, Int((Double(seconds) / 60).rounded())))m"
+        // Any focus at all reads as at least 1m; none reads as 0m.
+        return seconds == 0 ? "0m" : "\(max(1, Int((Double(seconds) / 60).rounded())))m"
     }
 }
 
