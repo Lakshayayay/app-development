@@ -94,7 +94,11 @@ final class AppStore {
         timer.onBreakEnd = SoundService.startAlarm
         reload()
         contextMenu = StatusItemContextMenu(store: self)
-        let hotkeysRegistered = hotkeyService.registerDefaultShortcuts(
+        #if DEBUG
+        if PreviewMode.isActive { Task { await PreviewMode.run(store: self) } }
+        #endif
+        // A preview run sits next to the installed app; don't take its shortcuts.
+        let hotkeysRegistered = PreviewMode.isActive || hotkeyService.registerDefaultShortcuts(
             onStart: { [weak self] in
                 SoundService.stopAlarm()
                 guard let self else { return }

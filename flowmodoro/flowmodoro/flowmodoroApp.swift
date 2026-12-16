@@ -7,6 +7,9 @@ struct FlowmodoraApp: App {
     @State private var store: AppStore
 
     init() {
+        #if DEBUG
+        PreviewMode.startClean()
+        #endif
         let container: ModelContainer
         do {
             container = try Self.makeContainer()
@@ -50,15 +53,28 @@ struct FlowmodoraApp: App {
             HistoryView().flowScene(store)
         }
         .defaultSize(width: 460, height: 520)
+        .defaultLaunchBehavior(PreviewMode.launchBehavior)
 
         Window("Statistics", id: "statistics") {
             StatisticsView().flowScene(store)
         }
         .defaultSize(width: 720, height: 780)
+        .defaultLaunchBehavior(PreviewMode.launchBehavior)
 
         Window("Settings", id: "settings") {
             SettingsView().flowScene(store)
         }
         .defaultSize(width: 540, height: 800)
+        .defaultLaunchBehavior(PreviewMode.launchBehavior)
+
+        #if DEBUG
+        // The popover's content in a window, so preview mode can photograph it.
+        Window("Popover", id: "popover-preview") {
+            PopoverView().flowScene(store, isPopover: true)
+                .containerBackground(.regularMaterial, for: .window)
+        }
+        .windowResizability(.contentSize)
+        .defaultLaunchBehavior(PreviewMode.isActive ? .presented : .suppressed)
+        #endif
     }
 }

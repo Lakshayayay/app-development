@@ -19,6 +19,15 @@ enum DemoData {
         let context = ModelContext(container)
         let tasks = ["Thesis", "Reading", "Code review", "Email", "Design"].map { FocusTask(title: $0) }
         tasks.forEach(context.insert)
+        // Subtasks and a finished task, so every row style shows. No sessions,
+        // so the benchmark numbers are unchanged.
+        ["Outline chapter 3", "Draft figures"].forEach {
+            context.insert(FocusTask(title: $0, parentID: tasks[0].id))
+        }
+        let finished = FocusTask(title: "Morning planning")
+        finished.isCompleted = true
+        finished.completedAt = .now
+        context.insert(finished)
         // AppStore only creates a settings row lazily when none exists yet;
         // seed one here with a task selected, otherwise the demo launches
         // idle with nothing for ⌘⌥S to start, blocking manual perf runs.
