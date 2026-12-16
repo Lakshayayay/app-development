@@ -51,8 +51,7 @@ struct TimerView: View {
             // Driven by TimerEngine.now — its shared 1 Hz clock, ticking only
             // while a timer is actually running — instead of a TimelineView
             // rebuilding this subtree on its own schedule (previously ticked
-            // even while idle/paused). The ring still animates the gap between
-            // ticks itself, so 1 Hz reads as continuous.
+            // even while idle/paused).
             let now = store.timer.now
             let progress = progress(at: now)
             return Button {
@@ -79,10 +78,10 @@ struct TimerView: View {
                         .frame(width: Self.ring, height: Self.ring)
                         .rotationEffect(.degrees(-90))
                         .opacity(isPaused ? 0.5 : 1)
-                        // Innermost wins: a phase change springs to its new
-                        // position and color, a plain tick stays linear.
+                        // Springs on a phase change only. A tick moves the arc less
+                        // than half a point, so animating between ticks redrew the
+                        // popover at full frame rate for nothing, even when closed.
                         .transaction(value: store.timer.phase) { $0.animation = reduceMotion ? nil : .phase }
-                        .animation(reduceMotion ? nil : .linear(duration: 1), value: progress)
                         // Each Flowmodoro hour is a new view, so the ring restarts
                         // from empty instead of animating backwards around the
                         // whole lap.
