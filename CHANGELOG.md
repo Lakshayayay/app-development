@@ -21,8 +21,8 @@ All notable changes to Flowmodora are documented here.
 
 ### Fixed
 
-- A running timer used about 15% of a CPU core after the popover had been
-  opened; it now uses about 2%.
+- The timer ring redrew the popover non-stop, even after closing it (about 15%
+  of a CPU core in a test window, 2% after the fix).
 - History, Statistics and Settings turned flat grey when unfocused.
 - The timer's progress arc was drawn wider than its track.
 - The Today ring showed "1m" with nothing focused.

@@ -264,6 +264,9 @@ window, since a script can't open the menu-bar one.
 The glass blur is drawn by macOS (WindowServer), whose readings were too noisy
 from other activity to attribute to this app.
 
+The real menu-bar popover costs more than this stand-in window: see "Continue
+from here" in [`STATUS.md`](STATUS.md).
+
 ## Decisions log
 
 Append a new entry here whenever a non-obvious technical call is made.

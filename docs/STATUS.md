@@ -19,8 +19,25 @@ a preview card for every theme. Phase changes, the task selection and the
 Statistics window animate, and Reduce Motion / Reduce Transparency are
 honoured. Design details: [`DESIGN.md`](DESIGN.md).
 
-Not yet checked by eye: how the glass looks over a real wallpaper, and how the
-menu-bar popover feels opening and closing.
+A Release build of this state is installed in `/Applications` on the
+development Mac, with its existing tasks and history intact. All 33 tests pass.
+
+## Continue from here (paused 2026-12-16)
+
+Inspection was postponed. In order:
+
+1. **Measure the installed app with every window closed and the timer
+   running.** This is the background cost that matters and it has not been
+   taken with the real menu-bar popover.
+2. **Look into the real popover's cost.** With the popover (and at times
+   Statistics) open and in use, the installed app read 6–31% of a core and
+   54–79 MB, well above the 2% in `ARCHITECTURE.md`'s table, which used a
+   stand-in test window. A process sample showed AppKit redrawing the menu-bar
+   item for a second display (`NSStatusItem _updateReplicants`) as a large part
+   of it. Compare one display against two, popover opened once and closed.
+3. **Check by eye:** glass over the real wallpaper, the animations, Reduce
+   Motion and Reduce Transparency.
+4. **Popover closing** is still the system's own; no custom animation.
 
 ## Product principles (non-negotiable)
 
@@ -179,7 +196,7 @@ If the answer isn't obviously yes, simplify.
 ## Outstanding work
 
 - **S2–S4 perf click-through.** S1 (idle, closed) measures 0.1% CPU / 0.0
-  wakeups. S2–S4 (timer running, popover open) still need a manual
+  wakeups. S2–S4 (timer running, popover open, real menu bar) still need a manual
   click-through — see Performance in `ARCHITECTURE.md` for the method and why
   it can't be scripted.
 
