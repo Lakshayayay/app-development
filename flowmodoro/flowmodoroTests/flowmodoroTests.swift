@@ -57,8 +57,6 @@ struct FlowmodoTests {
         let filtered = StatisticsEngine.filteredSessions(values, period: .total, calendar: calendar)
         let summary = StatisticsEngine.summary(filtered)
         #expect(summary.total == 210)
-        #expect(summary.longest == 120)
-        #expect(summary.average == 70)
         #expect(summary.sessions == 3)
         #expect(StatisticsEngine.dailyFocus(values, period: .total, calendar: calendar).count == 2)
     }

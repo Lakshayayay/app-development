@@ -36,8 +36,6 @@ struct StatisticsView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var period: StatisticsPeriod = .week
 
-    private static let periods: [StatisticsPeriod] = [.week, .month, .year, .total]
-
     var body: some View {
         // Everything that scales with history is derived here, once per store
         // write or period change, and passed down as plain values. The sections
@@ -50,7 +48,7 @@ struct StatisticsView: View {
                 HeatmapSection(cells: HeatmapCell.pastYear(store.dailyTotals), goal: goal)
                 VStack(alignment: .leading, spacing: 10) {
                     Picker("Period", selection: $period) {
-                        ForEach(Self.periods) { Text($0 == .total ? "All" : $0.rawValue).tag($0) }
+                        ForEach(StatisticsPeriod.allCases) { Text($0.rawValue).tag($0) }
                     }
                     .pickerStyle(.segmented)
                     ProgressSection(

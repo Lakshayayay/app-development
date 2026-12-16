@@ -1,19 +1,16 @@
 import Foundation
 
 enum StatisticsPeriod: String, CaseIterable, Identifiable {
-    case today = "Today"
     case week = "Week"
     case month = "Month"
     case year = "Year"
-    case total = "Total"
+    case total = "All"
 
     var id: String { rawValue }
 }
 
 struct FocusSummary: Sendable, Equatable {
     let total: TimeInterval
-    let longest: TimeInterval
-    let average: TimeInterval
     let sessions: Int
 }
 
@@ -23,11 +20,10 @@ struct DailyFocus: Identifiable, Sendable, Equatable {
     var id: Date { date }
 }
 
-/// Factual per-task aggregates only — total time, counts, and durations
-/// traceable directly to FocusSessionRecord rows. Deliberately not a weighted
-/// or composite "productivity score": the product spec explicitly rules those
-/// out, and every field here is a plain sum/count/average a user can verify
-/// by rereading their own History.
+/// Factual per-task sums only — focused time today and overall, traceable
+/// directly to FocusSessionRecord rows. Deliberately not a weighted or
+/// composite "productivity score": the product spec explicitly rules those
+/// out, and a user can verify both fields by rereading their own History.
 struct TaskTotal: Sendable, Equatable {
     let today: TimeInterval
     let total: TimeInterval
@@ -52,8 +48,6 @@ enum StatisticsEngine {
         guard period != .total else { return sessions }
         let start: Date
         switch period {
-        case .today:
-            start = calendar.startOfDay(for: now)
         case .week:
             start = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? calendar.startOfDay(for: now)
         case .month:
@@ -70,8 +64,6 @@ enum StatisticsEngine {
         let durations = sessions.map(\.focusedDuration)
         return FocusSummary(
             total: durations.reduce(0, +),
-            longest: durations.max() ?? 0,
-            average: durations.isEmpty ? 0 : durations.reduce(0, +) / Double(durations.count),
             sessions: durations.count
         )
     }
@@ -120,7 +112,6 @@ enum StatisticsEngine {
         let start: Date
         switch period {
         case .total: return nil
-        case .today: start = today
         case .week: start = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? today
         case .month: start = calendar.dateInterval(of: .month, for: now)?.start ?? today
         case .year: start = calendar.dateInterval(of: .year, for: now)?.start ?? today
