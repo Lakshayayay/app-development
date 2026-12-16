@@ -41,6 +41,7 @@ struct FlowmodoraApp: App {
         // menu-bar-only.
         MenuBarExtra {
             ContentView().environment(store)
+                .modifier(FlowThemeStyle(theme: store.theme, isPopover: true))
                 .preferredColorScheme(preferredColorScheme)
         } label: {
             MenuBarLabel().environment(store)
@@ -49,18 +50,21 @@ struct FlowmodoraApp: App {
 
         Window("History", id: "history") {
             HistoryView().environment(store)
+                .modifier(FlowThemeStyle(theme: store.theme))
                 .preferredColorScheme(preferredColorScheme)
         }
         .defaultSize(width: 460, height: 520)
 
         Window("Statistics", id: "statistics") {
             StatisticsView().environment(store)
+                .modifier(FlowThemeStyle(theme: store.theme))
                 .preferredColorScheme(preferredColorScheme)
         }
         .defaultSize(width: 720, height: 780)
 
         Window("Settings", id: "settings") {
             SettingsView().environment(store)
+                .modifier(FlowThemeStyle(theme: store.theme))
                 .preferredColorScheme(preferredColorScheme)
         }
         .defaultSize(width: 540, height: 800)
@@ -119,7 +123,7 @@ struct MenuBarLabel: View {
         switch phase {
         case .idle:
             return MenuBarLabelContent(symbol: "timer", text: nil)
-        case .focus where mode == .flowmodoro:
+        case .focus where mode == .flowmodoro, .pausedFocus where mode == .flowmodoro:
             return MenuBarLabelContent(symbol: nil, text: formatDuration(elapsed, style: .timer))
         case .focus, .pausedFocus:
             return MenuBarLabelContent(symbol: nil, text: formatDuration(remaining, style: .timer))

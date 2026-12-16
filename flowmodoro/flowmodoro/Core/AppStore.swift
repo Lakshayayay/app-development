@@ -12,6 +12,14 @@ final class AppStore {
     let loginItemService: LoginItemService
     let hotkeyService: GlobalHotkeyService
 
+    private let defaults: UserDefaults
+    private(set) var theme: ThemeOption
+
+    func setTheme(_ theme: ThemeOption) {
+        self.theme = theme
+        defaults.set(theme.rawValue, forKey: ThemeOption.preferenceKey)
+    }
+
     private(set) var settings: AppSettingsRecord
     private(set) var tasks: [FocusTask] = []
     /// Every task row including soft-deleted ones. Titles and parent links
@@ -54,6 +62,8 @@ final class AppStore {
     /// they can never read the real timer or write fake data into the real
     /// backup folder.
     init(modelContainer: ModelContainer, defaults: UserDefaults) {
+        self.defaults = defaults
+        theme = ThemeOption(storedValue: defaults.string(forKey: ThemeOption.preferenceKey))
         modelContext = ModelContext(modelContainer)
         backups = Backups(defaults: defaults)
         backupFolderName = backups.folderURL?.lastPathComponent

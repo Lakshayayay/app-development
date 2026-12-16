@@ -39,6 +39,7 @@ struct PomodoroConfigFields: View {
 /// unchanged. A plain tile rather than glass: the popover is already the one
 /// glass pane (see FlowmodoraTimerView).
 struct PomodoroConfigCard: View {
+    @Environment(\.flowTheme) private var theme
     @Environment(AppStore.self) private var store
     @State private var isExpanded = false
 
@@ -69,7 +70,7 @@ struct PomodoroConfigCard: View {
             }
         }
         .padding(10)
-        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
+        .background(theme.tile, in: RoundedRectangle(cornerRadius: 12))
         .clipShape(RoundedRectangle(cornerRadius: 10))
         .sensoryFeedback(.levelChange, trigger: summary)
     }

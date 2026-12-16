@@ -4,6 +4,48 @@ import Testing
 @testable import Flowmodora
 
 struct FlowmodoTests {
+    @Test @MainActor func themePersistsLocallyWithoutChangingFocusHistory() throws {
+        let (defaults, cleanup) = scratchDefaults()
+        defer { cleanup() }
+        let container = try inMemoryContainer()
+        let store = AppStore(modelContainer: container, defaults: defaults)
+        #expect(store.theme == .purple)
+        store.settings.notificationsEnabled = false
+        let task = try #require(store.createTask(title: "Theme review"))
+        let sessionID = UUID()
+        let duration = store.settings.dailyFocusGoal
+        let end = Date.now
+        let start = max(Calendar.current.startOfDay(for: end), end.addingTimeInterval(-duration))
+        store.recordSession(
+            id: sessionID, taskID: task.id, mode: .flowmodoro,
+            startedAt: start, endedAt: start.addingTimeInterval(duration),
+            focusedDuration: duration, plannedDuration: nil, completed: true
+        )
+        let streak = store.streak
+        #expect(streak.current == 1)
+        let totals = store.taskTotals
+        let history = store.sessionValues
+
+        store.setTheme(.graphite)
+        #expect(store.theme == .graphite)
+        #expect(ThemeOption(storedValue: defaults.string(forKey: ThemeOption.preferenceKey)) == .graphite)
+        #expect(ThemeOption(storedValue: "unknown") == .purple)
+        #expect(store.settings.appearance == .system)
+        store.reload()
+        #expect(store.sessionValues == history)
+        #expect(store.taskTotals == totals)
+        #expect(store.todayTotal == duration)
+        #expect(store.streak == streak)
+        let backup = try Backups.decoder().decode(BackupFile.self, from: Backups.encoder().encode(store.makeBackup()))
+        try store.restore(backup)
+        #expect(store.theme == .graphite)
+        #expect(store.tasks.map(\.id) == [task.id])
+        #expect(store.sessions.map(\.id) == [sessionID])
+        #expect(store.taskTotals == totals)
+        #expect(store.todayTotal == duration)
+        #expect(store.streak == streak)
+    }
+
     @Test func flowmodoroBreakUsesConfiguredRatio() {
         #expect(FlowmodoroMath.breakDuration(for: 25 * 60, ratio: 5) == 5 * 60)
         #expect(FlowmodoroMath.breakDuration(for: 50 * 60, ratio: 5) == 10 * 60)
@@ -371,6 +413,7 @@ struct FlowmodoTests {
         #expect(MenuBarLabel.content(phase: .idle, mode: .flowmodoro, hidden: false, remaining: time, elapsed: time) == MenuBarLabelContent(symbol: "timer", text: nil))
         #expect(MenuBarLabel.content(phase: .idle, mode: .flowmodoro, hidden: true, remaining: time, elapsed: time) == MenuBarLabelContent(symbol: "timer", text: nil))
         #expect(MenuBarLabel.content(phase: .focus, mode: .flowmodoro, hidden: false, remaining: time, elapsed: time) == MenuBarLabelContent(symbol: nil, text: "4:32"))
+        #expect(MenuBarLabel.content(phase: .pausedFocus, mode: .flowmodoro, hidden: false, remaining: 0, elapsed: time) == MenuBarLabelContent(symbol: nil, text: "4:32"))
         #expect(MenuBarLabel.content(phase: .focus, mode: .flowmodoro, hidden: true, remaining: time, elapsed: time) == MenuBarLabelContent(symbol: "cup.and.heat.waves", text: nil))
         #expect(MenuBarLabel.content(phase: .focus, mode: .pomodoro, hidden: false, remaining: time, elapsed: 0) == MenuBarLabelContent(symbol: nil, text: "4:32"))
         #expect(MenuBarLabel.content(phase: .pausedFocus, mode: .pomodoro, hidden: false, remaining: time, elapsed: 0) == MenuBarLabelContent(symbol: nil, text: "4:32"))

@@ -2,12 +2,13 @@ import AppKit
 import SwiftUI
 
 struct SpringButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            // The subtle 0.97 scale gives immediate feedback on touch/click down
-            .scaleEffect(configuration.isPressed ? 0.97 : 1.0)
-            // A critically damped spring avoids bounciness but stays responsive
-            .animation(.spring(response: 0.2, dampingFraction: 1.0), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
+            .opacity(configuration.isPressed ? 0.88 : 1)
+            .animation(configuration.isPressed || reduceMotion ? nil : .easeOut(duration: 0.15), value: configuration.isPressed)
     }
 }
 

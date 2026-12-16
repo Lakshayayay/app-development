@@ -14,6 +14,7 @@ struct ContentView: View {
 }
 
 struct FlowmodoraPopover: View {
+    @Environment(\.flowTheme) private var theme
     @Environment(AppStore.self) private var store
     @Environment(\.openWindow) private var openWindow
     @State private var showingNewTask = false
@@ -61,7 +62,7 @@ struct FlowmodoraPopover: View {
                 ForEach(FocusMode.allCases) { mode in Text(mode.title).tag(mode) }
             }
             .labelsHidden()
-            .pickerStyle(.menu)
+            .pickerStyle(.segmented)
             .fixedSize()
             .disabled(store.timer.isActive)
         }
@@ -85,8 +86,26 @@ struct FlowmodoraPopover: View {
             let activeTasks = store.tasks.filter { !$0.isCompleted && $0.parentID == nil }
             let completedTasks = store.tasks.filter { $0.isCompleted && $0.parentID == nil }
             if activeTasks.isEmpty && completedTasks.isEmpty {
-                Button("Create your first task") { withExpandCollapse { showingNewTask = true } }
-                    .buttonStyle(.bordered)
+                VStack(spacing: 8) {
+                    Image(theme.theme.artworkName + "Empty")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 144, height: 108)
+                        .accessibilityHidden(true)
+                    Text("Pick one thing to start").font(.subheadline.weight(.medium))
+                    Text("Your tasks stay local on this Mac.")
+                        .font(.caption)
+                        .foregroundStyle(theme.secondary)
+                    if !showingNewTask {
+                        Button("Create your first task") { withExpandCollapse { showingNewTask = true } }
+                            .buttonStyle(.borderedProminent)
+                            .foregroundStyle(theme.onAccent)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(12)
+                .background(theme.tile, in: RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(theme.border.opacity(0.55)))
             } else {
                 ScrollView {
                     VStack(spacing: 2) {
@@ -138,9 +157,29 @@ struct FlowmodoraPopover: View {
     }
 
     private var timerSection: some View {
-        FlowmodoraTimerView()
-            .frame(maxWidth: .infinity)
-            .padding(.top, 14)
+        VStack(spacing: 12) {
+            if store.timer.phase == .suggestedBreak, let duration = store.timer.snapshot.suggestedBreak {
+                HStack(spacing: 10) {
+                    Image(theme.theme.artworkName + "Break")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 64, height: 48)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Break ready").font(.subheadline.weight(.semibold))
+                        Text("Suggested break · \(formatDuration(duration))")
+                            .font(.caption)
+                            .foregroundStyle(theme.secondary)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(8)
+                .background(theme.rest.opacity(0.09), in: RoundedRectangle(cornerRadius: 12))
+            }
+            FlowmodoraTimerView()
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 14)
     }
 
     private var canResetToday: Bool {
@@ -181,7 +220,9 @@ struct FlowmodoraPopover: View {
                 HStack(spacing: 4) {
                     Text("Today \(formatDuration(store.todayTotal))")
                     if store.streak.current > 0 {
-                        Text("· 🔥 \(store.streak.current)")
+                        Label("\(store.streak.current)", systemImage: "flame.fill")
+                            .foregroundStyle(theme.streak)
+                            .accessibilityLabel("\(store.streak.current) day streak")
                     }
                 }
                 .font(.system(size: 13.2)).foregroundStyle(.secondary)
@@ -264,9 +305,11 @@ struct TaskGroup: View {
 /// running task's or subtask's live elapsed time on top of AppStore's cached
 /// totals). Used for both top-level tasks (domains) and subtasks.
 struct TaskRow: View {
+    @Environment(\.flowTheme) private var theme
     @Environment(AppStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var confirmingDelete = false
+    @State private var isHovered = false
     let task: FocusTask
     /// Only meaningful (and shown) for a top-level task with subtasks.
     @Binding var isExpanded: Bool
@@ -296,7 +339,7 @@ struct TaskRow: View {
         HStack(spacing: 8) {
             Button { store.toggleTask(task) } label: {
                 Image(systemName: task.isCompleted ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(task.isCompleted ? Color.accentColor : Color.secondary)
+                    .foregroundStyle(task.isCompleted ? theme.flow : theme.secondary)
                     .contentTransition(.symbolEffect(.replace))
                     .frame(width: 22, height: 22)
                     .contentShape(Rectangle())
@@ -327,6 +370,7 @@ struct TaskRow: View {
             .springButtonStyle()
             // Same rule the old tap-gesture guard enforced.
             .disabled(task.isCompleted || (store.timer.isActive && !isSelected))
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
 
             // Reserved slot on every row so the time column stays aligned;
             // only a domain with subtasks gets a visible, hit-testable chevron.
@@ -345,7 +389,15 @@ struct TaskRow: View {
         }
         .padding(.vertical, 2) // was 5: the 22 pt checkbox target keeps the row height the same
         .padding(.horizontal, 3)
-        .background(isSelected ? Color.secondary.opacity(0.12) : Color.clear, in: RoundedRectangle(cornerRadius: 6))
+        .background(isSelected ? theme.selected : Color.clear, in: RoundedRectangle(cornerRadius: 6))
+        .overlay {
+            RoundedRectangle(cornerRadius: 6)
+                .fill(theme.flow.opacity(isHovered ? 0.05 : 0))
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+        .onHover { isHovered = $0 }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.1), value: isHovered)
         .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: isSelected)
         .contextMenu {
             if let onAddSubtask {
@@ -415,6 +467,7 @@ struct TaskRow: View {
 }
 
 struct HistoryView: View {
+    @Environment(\.flowTheme) private var theme
     @Environment(AppStore.self) private var store
     @State private var pendingDelete: FocusSessionRecord?
 
@@ -461,6 +514,7 @@ struct HistoryView: View {
         } message: { session in
             Text("\(formatDuration(session.focusedDuration)) of \(store.taskTitle(for: session.taskID)) on \(session.startedAt.formatted(date: .abbreviated, time: .shortened)). This can’t be undone.")
         }
+        .scrollContentBackground(.hidden)
         .navigationTitle("History").frame(minWidth: 420, minHeight: 420)
     }
 
@@ -473,7 +527,11 @@ struct HistoryView: View {
             Spacer()
             VStack(alignment: .trailing, spacing: 3) {
                 Text(formatDuration(session.focusedDuration)).font(.body.monospacedDigit())
-                Text(session.mode.title).font(.caption).foregroundStyle(.secondary)
+                Text(session.mode.title).font(.caption)
+                    .foregroundStyle(session.mode == .flowmodoro ? theme.flow : theme.pomodoro)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(theme.selected, in: Capsule())
             }
             Button { pendingDelete = session } label: { Image(systemName: "trash") }
                 .buttonStyle(.borderless)
@@ -495,6 +553,9 @@ struct SettingsView: View {
         Form {
             Section("General") {
                 Toggle("Launch at Login", isOn: Binding(get: { store.loginItemService.isEnabled }, set: store.setLaunchAtLogin))
+                Picker("Theme", selection: Binding(get: { store.theme }, set: store.setTheme)) {
+                    ForEach(ThemeOption.allCases) { Text($0.title).tag($0) }
+                }
                 Picker("Appearance", selection: Binding(get: { store.settings.appearance }, set: { store.settings.appearance = $0; store.updateSettings() })) {
                     ForEach(AppearancePreference.allCases) { Text($0.rawValue.capitalized).tag($0) }
                 }
@@ -548,7 +609,7 @@ struct SettingsView: View {
                 Text("Saved after every change. A folder in iCloud Drive keeps your history if this Mac is reset.")
             }
         }
-        .formStyle(.grouped).padding().navigationTitle("Settings").frame(width: 520, height: 760)
+        .formStyle(.grouped).scrollContentBackground(.hidden).padding().navigationTitle("Settings").frame(width: 520, height: 760)
     }
 
     private func chooseBackupFolder() {

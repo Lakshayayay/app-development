@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="160" height="160" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="DialTicks">
+<path id="Vector" d="M80 9V2" stroke-width="2" stroke-linecap="round" stroke="#8A90A2" stroke-opacity="0.55"/>
+<path id="Vector_2" d="M117 15.91L119 12.45" stroke-width="1.3" stroke-linecap="round" stroke="#8A90A2" stroke-opacity="0.25"/>
+<path id="Vector_3" d="M144.09 43L147.55 41" stroke-width="1.3" stroke-linecap="round" stroke="#8A90A2" stroke-opacity="0.25"/>
+<path id="Vector_4" d="M151 80H158" stroke-width="2" stroke-linecap="round" stroke="#8A90A2" stroke-opacity="0.55"/>
+<path id="Vector_5" d="M144.09 117L147.55 119" stroke-width="1.3" stroke-linecap="round" stroke="#8A90A2" stroke-opacity="0.25"/>
+<path id="Vector_6" d="M117 144.09L119 147.55" stroke-width="1.3" stroke-linecap="round" stroke="#8A90A2" stroke-opacity="0.25"/>
+<path id="Vector_7" d="M80 151V158" stroke-width="2" stroke-linecap="round" stroke="#8A90A2" stroke-opacity="0.55"/>
+<path id="Vector_8" d="M43 144.09L41 147.55" stroke-width="1.3" stroke-linecap="round" stroke="#8A90A2" stroke-opacity="0.25"/>
+<path id="Vector_9" d="M15.91 117L12.45 119" stroke-width="1.3" stroke-linecap="round" stroke="#8A90A2" stroke-opacity="0.25"/>
+<path id="Vector_10" d="M9 80H2" stroke-width="2" stroke-linecap="round" stroke="#8A90A2" stroke-opacity="0.55"/>
+<path id="Vector_11" d="M15.91 43L12.45 41" stroke-width="1.3" stroke-linecap="round" stroke="#8A90A2" stroke-opacity="0.25"/>
+<path id="Vector_12" d="M43 15.91L41 12.45" stroke-width="1.3" stroke-linecap="round" stroke="#8A90A2" stroke-opacity="0.25"/>
+</g>
+</svg>

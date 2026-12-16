@@ -2,17 +2,14 @@ import SwiftUI
 
 struct FlowmodoraTimerView: View {
     @Environment(AppStore.self) private var store
+    @Environment(\.flowTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Namespace private var glassNamespace
 
     var body: some View {
-        // No outer glass surface here: this view is only ever nested inside
-        // FlowmodoraPopover, which is already the one structural glass pane.
-        // Stacking a second translucent surface on top of it collapses
-        // legibility (apple-design §12). Only the buttons below get their own
-        // glass — lighter material drawing attention to what's interactive.
-        VStack(spacing: 14) {
-            TimerRing()
+        VStack(spacing: 12) {
+            TimerRing(accent: phaseAccent)
             if showsConfig {
                 PomodoroConfigCard()
                     .transition(.expandCollapse)
@@ -26,8 +23,15 @@ struct FlowmodoraTimerView: View {
         store.timer.phase == .idle && store.settings.selectedMode == .pomodoro
     }
 
-    private var shouldShowHint: Bool {
-        store.timer.phase == .idle && store.settings.selectedTaskID == nil
+    private var phaseAccent: Color {
+        switch store.timer.phase {
+        case .suggestedBreak, .breakTimer, .pausedBreak:
+            return theme.rest
+        case .idle:
+            return store.settings.selectedMode == .pomodoro ? theme.pomodoro : theme.flow
+        case .focus, .pausedFocus:
+            return store.timer.mode == .pomodoro ? theme.pomodoro : theme.flow
+        }
     }
 
     /// The only part of the timer UI that reads the 1 Hz clock. With it split
@@ -35,8 +39,10 @@ struct FlowmodoraTimerView: View {
     /// glass controls no longer depend on `timer.now`.
     private struct TimerRing: View {
         @Environment(AppStore.self) private var store
+        @Environment(\.flowTheme) private var theme
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @AppStorage("hideMenuBarTimer") private var hideTimer = false
+        let accent: Color
 
         var body: some View {
             // Driven by TimerEngine.now — its shared 1 Hz clock, ticking only
@@ -50,12 +56,25 @@ struct FlowmodoraTimerView: View {
                 hideTimer.toggle()
             } label: {
                 ZStack {
-                    Circle()
-                        .stroke(Color.secondary.opacity(0.2), lineWidth: 12)
+                    if let halo {
+                        Image(halo)
+                            .renderingMode(.template)
+                            .foregroundStyle(accent)
+                            .accessibilityHidden(true)
+                    }
+
+                    Image("TimerDialTrack")
+                        .renderingMode(.template)
+                        .foregroundStyle(theme.track)
+                        .accessibilityHidden(true)
+
+                    Image("TimerDialTicks")
+                        .accessibilityHidden(true)
 
                     Circle()
                         .trim(from: 0, to: progress)
-                        .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                        .stroke(accent, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                        .frame(width: 184, height: 184)
                         .rotationEffect(.degrees(-90))
                         .opacity(isPaused ? 0.5 : 1)
                         .animation(reduceMotion ? nil : .linear(duration: 1), value: progress)
@@ -64,10 +83,14 @@ struct FlowmodoraTimerView: View {
                         // whole lap.
                         .id(lap(at: now))
 
-                    VStack(spacing: 8) {
+                    VStack(spacing: 4) {
                         Text(displayValue(at: now))
-                            .font(.system(size: 40, weight: .bold, design: .rounded).monospacedDigit())
-                            .foregroundStyle(.primary)
+                            .font(.system(size: 44, weight: .bold, design: .rounded).monospacedDigit())
+                            .tracking(-0.9)
+                            .foregroundStyle(theme.primary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.65)
+                            .frame(maxWidth: 150, minHeight: 48)
                             .contentTransition(.numericText())
                             // Keyed on phase, not on the ticking value itself, so
                             // this only rolls on a real discontinuity (start,
@@ -76,26 +99,37 @@ struct FlowmodoraTimerView: View {
                             .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: store.timer.phase)
 
                         Text(subtitle)
-                            .font(.headline)
-                            .foregroundStyle(.secondary)
-
-                        // Always present (opacity-gated, not conditionally
-                        // inserted) so this never changes the ring's height —
-                        // see 877978a on popover resize from conditional views.
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundStyle(store.timer.phase == .idle && progress == 0 ? theme.secondary : accent)
+                            .frame(minHeight: 18)
+                    }
+                    .overlay(alignment: .bottom) {
                         Image(systemName: "cup.and.heat.waves")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(theme.secondary)
+                            .offset(y: 17)
                             .opacity(hideTimer ? 1 : 0)
+                            .accessibilityHidden(true)
                     }
                 }
                 .frame(width: 220, height: 220)
-                .scaleEffect(1.02) // visual-only, keeps layout (and popover size) unchanged
                 .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .help(hideTimer ? "Show timer in menu bar" : "Hide timer from menu bar")
             .accessibilityLabel(hideTimer ? "Show timer in menu bar" : "Hide timer from menu bar")
-            .accessibilityValue(displayValue(at: now))
+            .accessibilityValue(Text("\(displayValue(at: now)), \(Text(subtitle))"))
+        }
+
+        private var halo: String? {
+            switch store.timer.phase {
+            case .focus, .pausedFocus:
+                return store.timer.mode == .pomodoro ? "TimerDialPomodoroHalo" : "TimerDialFlowHalo"
+            case .idle where store.settings.selectedMode == .pomodoro && store.settings.selectedTaskID != nil:
+                return "TimerDialPomodoroHalo"
+            default:
+                return nil
+            }
         }
 
         private func lap(at date: Date) -> Int {
@@ -109,8 +143,15 @@ struct FlowmodoraTimerView: View {
 
         private func progress(at date: Date) -> Double {
             switch store.timer.phase {
-            case .idle, .suggestedBreak:
-                return 0
+            case .idle:
+                return store.settings.selectedMode == .pomodoro && store.settings.selectedTaskID != nil ? 1 : 0
+            case .suggestedBreak:
+                if store.timer.mode == .flowmodoro {
+                    return 1 / max(1, store.settings.flowBreakRatio)
+                }
+                let work = store.timer.snapshot.plannedDuration ?? store.settings.pomodoroWorkDuration
+                let rest = store.timer.snapshot.suggestedBreak ?? 0
+                return work > 0 ? min(1, rest / work) : 0
             case .focus, .pausedFocus:
                 if store.timer.mode == .flowmodoro {
                     // No fixed end to show a fraction of, so the ring reads like
@@ -131,9 +172,12 @@ struct FlowmodoraTimerView: View {
 
         private func displayValue(at date: Date) -> String {
             switch store.timer.phase {
-            case .focus where store.timer.mode == .flowmodoro:
-                return formatDuration(store.timer.focusDuration(at: date), style: .timer)
-            case .focus, .pausedFocus, .breakTimer, .pausedBreak:
+            case .focus, .pausedFocus:
+                let duration = store.timer.mode == .flowmodoro
+                    ? store.timer.focusDuration(at: date)
+                    : store.timer.countdownRemaining(at: date)
+                return formatDuration(duration, style: .timer)
+            case .breakTimer, .pausedBreak:
                 return formatDuration(store.timer.countdownRemaining(at: date), style: .timer)
             case .suggestedBreak:
                 return formatDuration(store.timer.snapshot.suggestedBreak ?? 0, style: .timer)
@@ -145,49 +189,59 @@ struct FlowmodoraTimerView: View {
             }
         }
 
-        private var subtitle: String {
+        private var subtitle: LocalizedStringKey {
             switch store.timer.phase {
             case .focus, .pausedFocus:
-                guard store.timer.mode == .pomodoro, let rounds = store.timer.snapshot.pomodoroPlan?.rounds, rounds > 0 else { return "" }
-                return "Round \((store.timer.snapshot.roundsCompleted ?? 0) + 1) of \(rounds)"
-            case .breakTimer, .pausedBreak: return store.timer.snapshot.breakKind == .long ? "Long break" : "Break"
+                if store.timer.mode == .pomodoro, let rounds = store.timer.snapshot.pomodoroPlan?.rounds, rounds > 0 {
+                    return "Round \((store.timer.snapshot.roundsCompleted ?? 0) + 1) of \(rounds)"
+                }
+                return store.timer.mode == .flowmodoro ? "Flow · Deep Work" : "Focusing"
+            case .breakTimer, .pausedBreak: return store.timer.snapshot.breakKind == .long ? "Long break" : "Break · Breathe"
             case .suggestedBreak: return "Suggested break"
-            case .idle: return "Ready"
+            case .idle:
+                if store.settings.selectedTaskID == nil { return "Select a task" }
+                let rounds = store.settings.pomodoroRounds
+                if store.settings.selectedMode == .pomodoro && rounds > 0 { return "Round 1 of \(rounds)" }
+                return "Ready to focus"
             }
         }
     }
 
     private struct ControlButton: Identifiable {
         let id: String
-        let symbol: String
+        let asset: String
+        let label: LocalizedStringKey
+        var isProminent = false
         var isDisabled = false
         let action: () -> Void
     }
 
-    @ViewBuilder private var controls: some View {
-        VStack(spacing: 4) {
-            Text("Select a task to begin")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .opacity(shouldShowHint ? 1 : 0)
-            GlassEffectContainer(spacing: 20) {
-                HStack(spacing: 20) {
-                    ForEach(activeButtons) { button in
-                        Button(action: button.action) {
-                            Image(systemName: button.symbol)
-                                .font(.title2)
-                                .frame(width: 52, height: 52)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .glassEffect(.regular.interactive(), in: .circle)
-                        .glassEffectID(button.id, in: glassNamespace)
-                        .disabled(button.isDisabled)
+    private var controls: some View {
+        GlassEffectContainer(spacing: 20) {
+            HStack(spacing: 20) {
+                ForEach(activeButtons) { button in
+                    let fill = button.isProminent ? phaseAccent : theme.tile
+                    Button(action: button.action) {
+                        Image(button.asset)
+                            .renderingMode(.template)
+                            .foregroundStyle(button.isProminent ? theme.onAccent : theme.primary)
+                            .frame(width: 52, height: 52)
+                            .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
+                    .background(reduceTransparency ? fill : .clear, in: .circle)
+                    .glassEffect(
+                        reduceTransparency ? .identity : .regular.tint(button.isProminent ? phaseAccent : nil).interactive(),
+                        in: .circle
+                    )
+                    .glassEffectID(button.id, in: glassNamespace)
+                    .disabled(button.isDisabled)
+                    .help(Text(button.label))
+                    .accessibilityLabel(Text(button.label))
                 }
             }
         }
-        .animation(reduceMotion ? .easeInOut(duration: 0.2) : .snappy(duration: 0.25), value: store.timer.phase)
+        .animation(reduceMotion ? nil : .snappy(duration: 0.25), value: store.timer.phase)
     }
 
     /// One stable identity per role (primary/stop/skip/dismiss) across every
@@ -196,38 +250,39 @@ struct FlowmodoraTimerView: View {
     private var activeButtons: [ControlButton] {
         switch store.timer.phase {
         case .idle:
-            return [ControlButton(id: "primary", symbol: "play.fill", isDisabled: store.settings.selectedTaskID == nil) {
+            let hasTask = store.settings.selectedTaskID != nil
+            return [ControlButton(id: "primary", asset: "TimerIconPlay", label: "Start focus", isProminent: hasTask, isDisabled: !hasTask) {
                 store.timer.startFocus(taskID: store.settings.selectedTaskID, mode: store.settings.selectedMode)
             }]
         case .focus:
             var buttons: [ControlButton] = []
             if store.settings.showPauseButton {
-                buttons.append(ControlButton(id: "primary", symbol: "pause.fill") { store.timer.pause() })
+                buttons.append(ControlButton(id: "primary", asset: "TimerIconPause", label: "Pause focus") { store.timer.pause() })
             }
-            buttons.append(ControlButton(id: "stop", symbol: "stop.fill") { store.timer.stop() })
+            buttons.append(ControlButton(id: "stop", asset: "TimerIconStop", label: "Stop focus", isProminent: true) { store.timer.stop() })
             if store.timer.mode == .pomodoro {
-                buttons.append(ControlButton(id: "skip", symbol: "forward.fill") { store.timer.skip() })
+                buttons.append(ControlButton(id: "skip", asset: "TimerIconSkip", label: "Skip focus") { store.timer.skip() })
             }
             return buttons
         case .pausedFocus:
             return [
-                ControlButton(id: "primary", symbol: "play.fill") { store.timer.resume() },
-                ControlButton(id: "stop", symbol: "stop.fill") { store.timer.stop() },
+                ControlButton(id: "primary", asset: "TimerIconPlay", label: "Resume focus", isProminent: true) { store.timer.resume() },
+                ControlButton(id: "stop", asset: "TimerIconStop", label: "Stop focus") { store.timer.stop() },
             ]
         case .breakTimer:
             return [
-                ControlButton(id: "primary", symbol: "pause.fill") { store.timer.pause() },
-                ControlButton(id: "skip", symbol: "forward.fill") { store.timer.skip() },
+                ControlButton(id: "primary", asset: "TimerIconPause", label: "Pause break") { store.timer.pause() },
+                ControlButton(id: "skip", asset: "TimerIconSkip", label: "Skip break", isProminent: true) { store.timer.skip() },
             ]
         case .pausedBreak:
             return [
-                ControlButton(id: "primary", symbol: "play.fill") { store.timer.resume() },
-                ControlButton(id: "skip", symbol: "forward.fill") { store.timer.skip() },
+                ControlButton(id: "primary", asset: "TimerIconPlay", label: "Resume break", isProminent: true) { store.timer.resume() },
+                ControlButton(id: "skip", asset: "TimerIconSkip", label: "Skip break") { store.timer.skip() },
             ]
         case .suggestedBreak:
             return [
-                ControlButton(id: "primary", symbol: "cup.and.saucer.fill") { store.timer.startSuggestedBreak() },
-                ControlButton(id: "skip", symbol: "xmark") { store.timer.reset() },
+                ControlButton(id: "primary", asset: "TimerIconPlay", label: "Start break", isProminent: true) { store.timer.startSuggestedBreak() },
+                ControlButton(id: "skip", asset: "TimerIconClose", label: "Dismiss suggested break") { store.timer.reset() },
             ]
         }
     }

@@ -4,8 +4,8 @@ import SwiftUI
 private extension LinearGradient {
     /// The accent, lifted toward white at the top: more "pop" than a flat
     /// fill while staying the app's single accent hue in light and dark.
-    static var barFill: LinearGradient {
-        LinearGradient(colors: [Color.accentColor.mix(with: .white, by: 0.3), .accentColor], startPoint: .top, endPoint: .bottom)
+    static func barFill(_ accent: Color) -> LinearGradient {
+        LinearGradient(colors: [accent.mix(with: .white, by: 0.15), accent], startPoint: .top, endPoint: .bottom)
     }
 }
 
@@ -13,6 +13,7 @@ private extension LinearGradient {
 /// chart, like the popover's controls. Text stays in primary and secondary
 /// colors, never the series color.
 private struct ChartCallout: View {
+    @Environment(\.flowTheme) private var theme
     let title: String
     let detail: String
 
@@ -23,7 +24,8 @@ private struct ChartCallout: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
-        .glassEffect(.regular, in: .capsule)
+        .background(theme.tile, in: Capsule())
+        .overlay(Capsule().strokeBorder(theme.border.opacity(0.55)))
     }
 }
 
@@ -85,6 +87,7 @@ private struct TaskBar: Identifiable, Equatable {
 // MARK: - Hero row
 
 private struct HeroRow: View {
+    @Environment(\.flowTheme) private var theme
     @Environment(AppStore.self) private var store
 
     var body: some View {
@@ -97,16 +100,16 @@ private struct HeroRow: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
-            .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
+            .background(theme.tile, in: RoundedRectangle(cornerRadius: 12))
 
             StatTile(
                 title: "Streak",
                 value: "\(store.streak.current) day\(store.streak.current == 1 ? "" : "s")",
                 detail: "Best \(store.streak.best)",
                 symbol: store.streak.current > 0 ? "flame.fill" : "flame",
-                tint: store.streak.current > 0 ? .orange : .secondary
+                tint: store.streak.current > 0 ? theme.streak : theme.secondary
             )
-            StatTile(title: "This week", value: formatDuration(thisWeek), detail: weekTrend, symbol: "calendar", tint: .accentColor)
+            StatTile(title: "This week", value: formatDuration(thisWeek), detail: weekTrend, symbol: "calendar", tint: theme.flow)
         }
     }
 
@@ -134,6 +137,7 @@ private struct HeroRow: View {
 }
 
 private struct StatTile: View {
+    @Environment(\.flowTheme) private var theme
     let title: String
     let value: String
     var detail: String?
@@ -151,7 +155,7 @@ private struct StatTile: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
+        .background(theme.tile, in: RoundedRectangle(cornerRadius: 12))
     }
 }
 
@@ -159,6 +163,7 @@ private struct StatTile: View {
 /// for a static value — no ticking clock, no phase-driven animation, so
 /// they're kept separate rather than sharing one parameterized view.
 private struct ProgressRing: View {
+    @Environment(\.flowTheme) private var theme
     let progress: Double
     var lineWidth: CGFloat = 10
 
@@ -167,7 +172,7 @@ private struct ProgressRing: View {
             Circle().stroke(Color.secondary.opacity(0.2), lineWidth: lineWidth)
             Circle()
                 .trim(from: 0, to: progress)
-                .stroke(Color.accentColor, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .stroke(theme.flow, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
         }
     }
@@ -204,6 +209,7 @@ extension HeatmapCell {
 }
 
 private struct HeatmapSection: View {
+    @Environment(\.flowTheme) private var theme
     let cells: [HeatmapCell]
     let goal: TimeInterval
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -238,7 +244,8 @@ private struct HeatmapSection: View {
                             if week * 7 + row < cells.count {
                                 let cell = cells[week * 7 + row]
                                 HeatmapDot(level: level(cell.duration), isToday: cell.date == today, isHovered: hovered == cell,
-                                           hasAppeared: hasAppeared, animates: !reduceMotion, delay: Double(week) * 0.01)
+                                           hasAppeared: hasAppeared, animates: !reduceMotion, delay: Double(week) * 0.01,
+                                           accent: theme.flow, outline: theme.secondary)
                                     .equatable()
                                     .contentShape(Rectangle().inset(by: -Self.gap / 2))
                                     .onHover { inside in
@@ -250,8 +257,6 @@ private struct HeatmapSection: View {
                             }
                         }
                     }
-                    // A scaled-up hovered cell must draw over its neighbours, rows included.
-                    .zIndex(hovered?.weekday == row ? 1 : 0)
                 }
             }
             .accessibilityElement(children: .ignore)
@@ -287,7 +292,7 @@ private struct HeatmapSection: View {
         HStack(spacing: 4) {
             Text("Less")
             ForEach(Self.levels, id: \.self) { opacity in
-                RoundedRectangle(cornerRadius: 2).fill(Color.accentColor.opacity(opacity)).frame(width: 10, height: 10)
+                RoundedRectangle(cornerRadius: 2).fill(theme.flow.opacity(opacity)).frame(width: 10, height: 10)
             }
             Text("More")
         }
@@ -328,25 +333,30 @@ private struct HeatmapDot: View, Equatable {
     let hasAppeared: Bool
     let animates: Bool
     let delay: Double
+    let accent: Color
+    let outline: Color
 
     var body: some View {
         RoundedRectangle(cornerRadius: 3)
-            .fill(Color.accentColor.opacity(level))
+            .fill(accent.opacity(level))
             .overlay {
                 // Static ring: marks "now" without an endless pulse pulling focus.
-                if isToday { RoundedRectangle(cornerRadius: 4).strokeBorder(Color.accentColor, lineWidth: 1.5).padding(-2) }
+                if isToday { RoundedRectangle(cornerRadius: 4).strokeBorder(accent, lineWidth: 1.5).padding(-2) }
             }
             .aspectRatio(1, contentMode: .fit)
-            .scaleEffect(isHovered ? 1.5 : (hasAppeared ? 1 : 0.3))
+            .overlay {
+                if isHovered { RoundedRectangle(cornerRadius: 3).strokeBorder(outline.opacity(0.65)) }
+            }
             .opacity(hasAppeared ? 1 : 0)
-            .animation(animates ? .spring(duration: 0.4, bounce: 0.3).delay(delay) : nil, value: hasAppeared)
-            .animation(animates ? .spring(duration: 0.25, bounce: 0.4) : nil, value: isHovered)
+            .animation(animates ? .easeOut(duration: 0.18).delay(delay) : nil, value: hasAppeared)
+            .animation(animates ? .easeOut(duration: 0.1) : nil, value: isHovered)
     }
 }
 
 // MARK: - Progress (bars over the selected period)
 
 private struct ProgressSection: View {
+    @Environment(\.flowTheme) private var theme
     let daily: [DailyFocus]
     let summary: FocusSummary
     let goal: TimeInterval
@@ -367,7 +377,7 @@ private struct ProgressSection: View {
                     ForEach(daily) { day in
                         BarMark(x: .value("Day", day.date, unit: .day),
                                 y: .value("Minutes", hasAppeared ? day.duration / 60 : 0))
-                            .foregroundStyle(LinearGradient.barFill.opacity(barOpacity(day)))
+                            .foregroundStyle(LinearGradient.barFill(theme.flow).opacity(barOpacity(day)))
                             .cornerRadius(4)
                     }
                     RuleMark(y: .value("Goal", goal / 60))
@@ -412,6 +422,7 @@ private struct ProgressSection: View {
 // MARK: - By task
 
 private struct TaskBreakdownSection: View {
+    @Environment(\.flowTheme) private var theme
     let bars: [TaskBar]
 
     var body: some View {
@@ -422,7 +433,7 @@ private struct TaskBreakdownSection: View {
             } else {
                 Chart(bars) { bar in
                     BarMark(x: .value("Minutes", bar.duration / 60), y: .value("Task", bar.name))
-                        .foregroundStyle(Color.accentColor.gradient)
+                        .foregroundStyle(theme.flow.gradient)
                         .cornerRadius(6)
                         .annotation(position: .trailing, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
                             Text(formatDuration(bar.duration)).font(.caption.monospacedDigit()).foregroundStyle(.secondary)

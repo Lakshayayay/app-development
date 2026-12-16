@@ -11,6 +11,16 @@ A native macOS menu-bar focus timer (Flowmodoro + Pomodoro), local-only. See the
 instructions and `ARCHITECTURE.md` (this same folder) for how each
 subsystem works and why specific technical calls were made.
 
+## v2 design refresh review build
+
+The native review build includes Purple, Coffee, and Graphite in System, Light, and Dark appearances. The popover, timer dial and controls, Statistics, History, and Settings use the shared palette. Purple is the default, and the local theme choice is independent of the existing appearance setting and backup contents.
+
+Debug and Release builds succeeded, and all 32 tests passed with the test host launched using `-demoData`. The tests cover timer behavior, backup round-tripping, and preservation of recorded hours and streaks when changing the theme. A read-only comparison across the Release restart matched the stored tasks, sessions, settings, and active Flowmodoro timer snapshot.
+
+Short macOS `top` samples on the development Mac measured 2.7% average CPU and 21 MB of memory during background focus in the fresh Release process. The previous installed process averaged 28.2% CPU and 73 MB before restart. The redesigned Debug demo at idle averaged 0.01% CPU, used 27 MB, and logged no new idle wakeups in its sample. These samples reflect one restart and one Mac. Full visual, motion, and accessibility acceptance remains pending after desktop capture timed out.
+
+See the [v2 handoff](journey/v2/figma-redesign-handoff/HANDOFF_BRIEF.md#native-implementation) for the Figma sources, artwork mapping, and review checklist.
+
 ## Product principles (non-negotiable)
 
 ### What it is
