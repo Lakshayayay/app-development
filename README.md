@@ -65,16 +65,17 @@ even if you close the popover, sleep your laptop, or quit the app entirely
 It's also **local-first**: every task, session, and stat lives on your Mac.
 No account, no sign-up, no internet connection required.
 
-## A quick tour — v1.0
+## A quick tour
 
-From the first click to a year of history — every screen below is the real app.
+From the first click to a year of history — every screen below is the real app,
+shown with demo data. Steps 1, 4 and 5 are v2.0; the others are from v1.0.
 
 **1. Click the menu bar icon.** Your tasks, a timer ring and today's total
 appear right where you are. Pick a task, choose Flowmodoro or Pomodoro in the
 corner, and you're ready.
 
 <p align="center">
-  <img src="docs/journey/v1/01-popover.png" width="340" alt="The popover: task list, idle timer ring and play button"/>
+  <img src="docs/journey/v2/01-popover.png" width="340" alt="The popover: task list, idle timer ring and play button"/>
 </p>
 
 **2. Right-click a task.** Add a subtask, reset just that row's time, or
@@ -96,14 +97,15 @@ time rolls up into the task above.
 ticks on the task row and in the menu bar.
 
 <p align="center">
-  <img src="docs/journey/v1/04-focus.png" width="340" alt="A running focus session with pause and stop buttons"/>
+  <img src="docs/journey/v2/02-focus.png" width="340" alt="A running focus session with pause and stop buttons"/>
 </p>
 
 **5. Stop when you naturally stop.** Your break is worked out from how long
 you actually focused — start it, or skip it.
 
 <p align="center">
-  <img src="docs/journey/v1/05-break.png" width="340" alt="Break ready: a suggested break with start and dismiss buttons"/>
+  <img src="docs/journey/v2/03-break-ready.png" width="340" alt="Break ready: a suggested break with start and dismiss buttons"/>
+  <img src="docs/journey/v2/04-break.png" width="340" alt="A running break with pause and skip buttons"/>
 </p>
 
 **6. See where your hours went.** Today's ring, your streak, a year-long
