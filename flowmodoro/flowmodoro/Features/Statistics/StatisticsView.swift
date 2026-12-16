@@ -19,11 +19,17 @@ struct StatisticsView: View {
             VStack(alignment: .leading, spacing: 24) {
                 HeroRow()
                 HeatmapSection(cells: HeatmapCell.pastYear(store.dailyTotals), goal: goal)
-                VStack(alignment: .leading, spacing: 10) {
-                    Picker("Period", selection: $period) {
-                        ForEach(StatisticsPeriod.allCases) { Text($0.rawValue).tag($0) }
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack {
+                        Text("Focus cadence · \(periodName)").font(.headline)
+                        Spacer()
+                        Picker("Period", selection: $period) {
+                            ForEach(StatisticsPeriod.allCases) { Text($0.rawValue).tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                        .labelsHidden()
+                        .fixedSize()
                     }
-                    .pickerStyle(.segmented)
                     ProgressSection(
                         daily: StatisticsEngine.dailyFocus(store.sessionValues, period: period),
                         summary: StatisticsEngine.summary(values),
@@ -31,12 +37,23 @@ struct StatisticsView: View {
                     )
                     .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: period)
                 }
+                .padding(16)
+                .flowCard()
                 TaskBreakdownSection(bars: taskBars(values))
             }
             .padding(24)
         }
         .navigationTitle("Statistics")
         .frame(minWidth: 680, minHeight: 720)
+    }
+
+    private var periodName: String {
+        switch period {
+        case .week: "This week"
+        case .month: "This month"
+        case .year: "This year"
+        case .total: "All time"
+        }
     }
 
     private func taskBars(_ values: [FocusSessionValue]) -> [TaskBar] {
@@ -67,11 +84,13 @@ private struct HeroRow: View {
                 ProgressRing(progress: todayProgress, lineWidth: 8)
                     .frame(width: 64, height: 64)
                     .overlay { Text(formatDuration(store.todayTotal, style: .minutes)).font(.caption.weight(.semibold)) }
-                Text("Today").font(.caption).foregroundStyle(.secondary)
+                Text(todayProgress >= 1 ? "Today · Goal met" : "Today")
+                    .font(.caption)
+                    .foregroundStyle(todayProgress >= 1 ? theme.flow : theme.secondary)
             }
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.vertical, 12)
-            .background(theme.tile, in: RoundedRectangle(cornerRadius: 12))
+            .flowCard()
 
             StatTile(
                 title: "Streak",
@@ -80,8 +99,15 @@ private struct HeroRow: View {
                 symbol: store.streak.current > 0 ? "flame.fill" : "flame",
                 tint: store.streak.current > 0 ? theme.streak : theme.secondary
             )
+            .padding(12)
+            .frame(maxHeight: .infinity, alignment: .top)
+            .flowCard()
             StatTile(title: "This week", value: formatDuration(thisWeek), detail: weekTrend, symbol: "calendar", tint: theme.flow)
+                .padding(12)
+                .frame(maxHeight: .infinity, alignment: .top)
+                .flowCard()
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var todayProgress: Double {
@@ -108,7 +134,6 @@ private struct HeroRow: View {
 }
 
 struct StatTile: View {
-    @Environment(\.flowTheme) private var theme
     let title: String
     let value: String
     var detail: String?
@@ -125,8 +150,6 @@ struct StatTile: View {
             if let detail { Text(detail).font(.caption2).foregroundStyle(.secondary) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(theme.tile, in: RoundedRectangle(cornerRadius: 12))
     }
 }
 

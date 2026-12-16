@@ -43,6 +43,9 @@ struct TimerView: View {
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @AppStorage("hideMenuBarTimer") private var hideTimer = false
         let accent: Color
+        /// Center line of the 12pt stroke, shared by the track and the arc
+        /// (Figma TimerRing: 184pt outer edge).
+        private static let ring: CGFloat = 172
 
         var body: some View {
             // Driven by TimerEngine.now — its shared 1 Hz clock, ticking only
@@ -56,17 +59,16 @@ struct TimerView: View {
                 hideTimer.toggle()
             } label: {
                 ZStack {
-                    if let halo {
-                        Image(halo)
-                            .renderingMode(.template)
-                            .foregroundStyle(accent)
+                    if showsGlow {
+                        Circle()
+                            .fill(accent.opacity(0.09))
+                            .frame(width: 212, height: 212)
                             .accessibilityHidden(true)
                     }
 
-                    Image("TimerDialTrack")
-                        .renderingMode(.template)
-                        .foregroundStyle(theme.track)
-                        .accessibilityHidden(true)
+                    Circle()
+                        .stroke(theme.track, lineWidth: 12)
+                        .frame(width: Self.ring, height: Self.ring)
 
                     Image("TimerDialTicks")
                         .accessibilityHidden(true)
@@ -74,7 +76,7 @@ struct TimerView: View {
                     Circle()
                         .trim(from: 0, to: progress)
                         .stroke(accent, style: StrokeStyle(lineWidth: 12, lineCap: .round))
-                        .frame(width: 184, height: 184)
+                        .frame(width: Self.ring, height: Self.ring)
                         .rotationEffect(.degrees(-90))
                         .opacity(isPaused ? 0.5 : 1)
                         .animation(reduceMotion ? nil : .linear(duration: 1), value: progress)
@@ -121,14 +123,11 @@ struct TimerView: View {
             .accessibilityValue(Text("\(displayValue(at: now)), \(Text(subtitle))"))
         }
 
-        private var halo: String? {
+        private var showsGlow: Bool {
             switch store.timer.phase {
-            case .focus, .pausedFocus:
-                return store.timer.mode == .pomodoro ? "TimerDialPomodoroHalo" : "TimerDialFlowHalo"
-            case .idle where store.settings.selectedMode == .pomodoro && store.settings.selectedTaskID != nil:
-                return "TimerDialPomodoroHalo"
-            default:
-                return nil
+            case .focus, .pausedFocus, .breakTimer, .pausedBreak: true
+            case .idle: store.settings.selectedMode == .pomodoro && store.settings.selectedTaskID != nil
+            case .suggestedBreak: false
             }
         }
 
@@ -281,7 +280,7 @@ struct TimerView: View {
             ]
         case .suggestedBreak:
             return [
-                ControlButton(id: "primary", asset: "TimerIconPlay", label: "Start break", isProminent: true) { store.timer.startSuggestedBreak() },
+                ControlButton(id: "primary", asset: "TimerIconCup", label: "Start break", isProminent: true) { store.timer.startSuggestedBreak() },
                 ControlButton(id: "skip", asset: "TimerIconClose", label: "Dismiss suggested break") { store.timer.reset() },
             ]
         }

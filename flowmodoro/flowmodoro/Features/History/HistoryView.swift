@@ -25,18 +25,30 @@ struct HistoryView: View {
     }
 
     var body: some View {
-        List {
-            ForEach(days, id: \.day) { group in
-                Section {
-                    ForEach(group.sessions) { session in row(session) }
-                } header: {
-                    HStack {
-                        Text(dayTitle(group.day))
-                        Spacer()
-                        Text(formatDuration(store.dailyTotals[group.day] ?? 0)).monospacedDigit()
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 18) {
+                ForEach(days, id: \.day) { group in
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Text(dayTitle(group.day)).foregroundStyle(theme.secondary)
+                            Spacer()
+                            Text(formatDuration(store.dailyTotals[group.day] ?? 0))
+                                .fontWeight(.medium)
+                                .monospacedDigit()
+                        }
+                        .font(.subheadline)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(.isHeader)
+                        VStack(spacing: 4) {
+                            ForEach(group.sessions) { session in row(session) }
+                        }
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .flowCard()
                     }
                 }
             }
+            .padding(20)
         }
         .overlay { if store.sessions.isEmpty { ContentUnavailableView("No sessions yet", systemImage: "clock", description: Text("Completed focus sessions will appear here.")) } }
         .confirmationDialog(
@@ -48,7 +60,6 @@ struct HistoryView: View {
         } message: { session in
             Text("\(formatDuration(session.focusedDuration)) of \(store.taskTitle(for: session.taskID)) on \(session.startedAt.formatted(date: .abbreviated, time: .shortened)). This can’t be undone.")
         }
-        .scrollContentBackground(.hidden)
         .navigationTitle("History").frame(minWidth: 420, minHeight: 420)
     }
 
@@ -65,7 +76,7 @@ struct HistoryView: View {
                     .foregroundStyle(session.mode == .flowmodoro ? theme.flow : theme.pomodoro)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
-                    .background(theme.selected, in: Capsule())
+                    .background(session.mode == .flowmodoro ? theme.flowSoft : theme.pomodoroSoft, in: Capsule())
             }
             Button { pendingDelete = session } label: { Image(systemName: "trash") }
                 .buttonStyle(.borderless)
@@ -74,6 +85,7 @@ struct HistoryView: View {
                 .accessibilityLabel("Delete session")
         }
         .padding(.vertical, 4)
+        .contentShape(Rectangle())
         .contextMenu { Button("Delete Session…") { pendingDelete = session } }
     }
 }

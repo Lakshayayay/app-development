@@ -95,12 +95,15 @@ struct TaskRow: View {
                     if isDomain && subtaskCount > 0 {
                         Text("\(completedSubtaskCount)/\(subtaskCount)")
                             .font(.caption2.monospacedDigit())
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(theme.flow)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 1)
+                            .background(theme.flowSoft, in: Capsule())
                     }
                     Spacer(minLength: 8)
                     Text(timeLabel)
                         .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(isTiming ? theme.primary : theme.secondary)
                         .help("\(formattedToday) today · \(formattedTotal) total")
                 }
                 .contentShape(Rectangle())
@@ -133,6 +136,13 @@ struct TaskRow: View {
                 .fill(theme.flow.opacity(isHovered ? 0.05 : 0))
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
+        }
+        .overlay {
+            if isTiming {
+                RoundedRectangle(cornerRadius: 6)
+                    .strokeBorder(theme.flow)
+                    .allowsHitTesting(false)
+            }
         }
         .onHover { isHovered = $0 }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.1), value: isHovered)
@@ -222,7 +232,7 @@ struct NewTaskInlineView: View {
                 .onSubmit(save)
             Button("Cancel") { withExpandCollapse { showingNewTask = false } }.buttonStyle(.plain).font(.caption)
             Button("Create") { save() }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
                 .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
         .padding(.top, 8)

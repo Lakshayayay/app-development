@@ -18,11 +18,16 @@ extension View {
     }
 }
 
+/// The app's three springs. Nothing here bounces: overshoot belongs to motion
+/// the user flicked, and this app has none.
 extension Animation {
-    /// The single knob for every dropdown in the popover (subtask
-    /// checklists, the Completed section, the Pomodoro plan card): a
-    /// no-bounce spring that glides to rest instead of snapping.
+    /// Every dropdown in the popover (subtask checklists, the Completed
+    /// section, the Pomodoro plan card).
     static var expandCollapse: Animation { .smooth(duration: 0.34) }
+    /// Direct answers to a click: selection, button swaps, the + turning.
+    static var snap: Animation { .snappy(duration: 0.22, extraBounce: 0) }
+    /// A change of state: timer phase, theme, a card arriving.
+    static var phase: Animation { .smooth(duration: 0.35) }
 }
 
 extension AnyTransition {

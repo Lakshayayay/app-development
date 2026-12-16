@@ -47,10 +47,15 @@ struct PomodoroConfigCard: View {
         VStack(spacing: 8) {
             Button { withExpandCollapse { isExpanded.toggle() } } label: {
                 HStack {
-                    Text(summary)
-                        .font(.subheadline.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                        .contentTransition(.numericText())
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(summary)
+                            .font(.subheadline.weight(.medium).monospacedDigit())
+                            .foregroundStyle(theme.pomodoro)
+                        Text(detail)
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(theme.secondary)
+                    }
+                    .contentTransition(.numericText())
                     Spacer()
                     Image(systemName: "chevron.down")
                         .rotationEffect(.degrees(isExpanded ? 180 : 0))
@@ -59,7 +64,7 @@ struct PomodoroConfigCard: View {
                 .contentShape(Rectangle())
             }
             .springButtonStyle()
-            .accessibilityLabel("Pomodoro plan: \(summary)")
+            .accessibilityLabel("Pomodoro plan: \(summary). \(detail)")
             .accessibilityHint(isExpanded ? "Collapse" : "Expand to edit")
 
             if isExpanded {
@@ -69,10 +74,17 @@ struct PomodoroConfigCard: View {
                     .transition(.expandCollapse)
             }
         }
-        .padding(10)
-        .background(theme.tile, in: RoundedRectangle(cornerRadius: 12))
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .sensoryFeedback(.levelChange, trigger: summary)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .flowCard(fill: theme.pomodoroSoft, border: theme.pomodoro)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .sensoryFeedback(.levelChange, trigger: summary + detail)
+    }
+
+    private var detail: String {
+        let s = store.settings
+        let every = s.pomodoroCyclesBeforeLongBreak
+        return "Long break \(formatDuration(s.pomodoroLongBreakDuration)) every \(every) round\(every == 1 ? "" : "s") · Auto-start breaks \(s.pomodoroAutoStartBreak ? "on" : "off")"
     }
 
     private var summary: String {

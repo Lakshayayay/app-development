@@ -13,7 +13,6 @@ private extension LinearGradient {
 /// chart, like the popover's controls. Text stays in primary and secondary
 /// colors, never the series color.
 private struct ChartCallout: View {
-    @Environment(\.flowTheme) private var theme
     let title: String
     let detail: String
 
@@ -24,8 +23,7 @@ private struct ChartCallout: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
-        .background(theme.tile, in: Capsule())
-        .overlay(Capsule().strokeBorder(theme.border.opacity(0.55)))
+        .glassEffect(.regular, in: .capsule)
     }
 }
 
@@ -101,23 +99,45 @@ struct TaskBreakdownSection: View {
     @Environment(\.flowTheme) private var theme
     let bars: [TaskBar]
 
+    private static let nameWidth: CGFloat = 160
+    /// Room kept free after the longest bar for its duration label.
+    private static let durationWidth: CGFloat = 70
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             Text("By task").font(.headline)
             if bars.isEmpty {
                 Text("No sessions in this period yet.").foregroundStyle(.secondary)
             } else {
-                Chart(bars) { bar in
-                    BarMark(x: .value("Minutes", bar.duration / 60), y: .value("Task", bar.name))
-                        .foregroundStyle(theme.flow.gradient)
-                        .cornerRadius(6)
-                        .annotation(position: .trailing, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
-                            Text(formatDuration(bar.duration)).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                let longest = bars.map(\.duration).max() ?? 0
+                ForEach(bars) { bar in
+                    HStack(spacing: 12) {
+                        Text(bar.name)
+                            .font(.subheadline)
+                            .lineLimit(1)
+                            .help(bar.name)
+                            .frame(width: Self.nameWidth, alignment: .leading)
+                        GeometryReader { space in
+                            let room = max(0, space.size.width - Self.durationWidth)
+                            HStack(spacing: 8) {
+                                Capsule()
+                                    .fill(theme.flow)
+                                    .frame(width: longest > 0 ? max(4, room * bar.duration / longest) : 4, height: 12)
+                                Text(formatDuration(bar.duration))
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(theme.secondary)
+                                    .fixedSize()
+                            }
+                            .frame(maxHeight: .infinity)
                         }
+                        .frame(height: 18)
+                    }
+                    .accessibilityElement(children: .combine)
                 }
-                .chartXAxis(.hidden) // every bar is labelled directly
-                .frame(height: CGFloat(bars.count) * 48 + 12)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .flowCard()
     }
 }

@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import SwiftUI
 import Testing
 @testable import Flowmodora
 
@@ -26,6 +27,11 @@ struct FlowmodoTests {
         let totals = store.taskTotals
         let history = store.sessionValues
 
+        #expect(store.glass == .frosted)
+        store.setGlass(.clear)
+        #expect(GlassLevel(storedValue: defaults.string(forKey: GlassLevel.preferenceKey)) == .clear)
+        #expect(GlassLevel(storedValue: "unknown") == .frosted)
+
         store.setTheme(.graphite)
         #expect(store.theme == .graphite)
         #expect(ThemeOption(storedValue: defaults.string(forKey: ThemeOption.preferenceKey)) == .graphite)
@@ -39,11 +45,46 @@ struct FlowmodoTests {
         let backup = try Backups.decoder().decode(BackupFile.self, from: Backups.encoder().encode(store.makeBackup()))
         try store.restore(backup)
         #expect(store.theme == .graphite)
+        #expect(store.glass == .clear)
         #expect(store.tasks.map(\.id) == [task.id])
         #expect(store.sessions.map(\.id) == [sessionID])
         #expect(store.taskTotals == totals)
         #expect(store.todayTotal == duration)
         #expect(store.streak == streak)
+    }
+
+    /// Every text/background pairing the UI draws meets 4.5:1 in all twelve
+    /// palettes (solid surfaces; glass adds the system material behind them).
+    @Test func everyPaletteKeepsTextReadable() {
+        func luminance(_ color: Color) -> Double {
+            let c = color.resolve(in: EnvironmentValues())
+            return 0.2126 * Double(c.linearRed) + 0.7152 * Double(c.linearGreen) + 0.0722 * Double(c.linearBlue)
+        }
+        for theme in ThemeOption.allCases {
+            for dark in [false, true] {
+                let p = FlowThemePalette(theme, dark: dark)
+                var pairs: [(String, Color, Color)] = []
+                for (ground, background) in [("window", p.window), ("tile", p.tile)] {
+                    for (name, text) in [("primary", p.primary), ("secondary", p.secondary), ("flow", p.flow),
+                                         ("pomodoro", p.pomodoro), ("rest", p.rest), ("streak", p.streak)] {
+                        pairs.append(("\(name) on \(ground)", text, background))
+                    }
+                }
+                pairs += [
+                    ("primary on selected", p.primary, p.selected), ("secondary on selected", p.secondary, p.selected),
+                    ("onAccent on flow", p.onAccent, p.flow), ("onAccent on pomodoro", p.onAccent, p.pomodoro),
+                    ("onAccent on rest", p.onAccent, p.rest),
+                    ("flow on flowSoft", p.flow, p.flowSoft), ("pomodoro on pomodoroSoft", p.pomodoro, p.pomodoroSoft),
+                    ("rest on restSoft", p.rest, p.restSoft), ("secondary on flowSoft", p.secondary, p.flowSoft),
+                    ("secondary on pomodoroSoft", p.secondary, p.pomodoroSoft), ("secondary on restSoft", p.secondary, p.restSoft),
+                ]
+                for (name, text, background) in pairs {
+                    let values = [luminance(text), luminance(background)].sorted()
+                    let ratio = (values[1] + 0.05) / (values[0] + 0.05)
+                    #expect(ratio >= 4.5, "\(theme) \(dark ? "dark" : "light"): \(name) is \(ratio)")
+                }
+            }
+        }
     }
 
     @Test func flowmodoroBreakUsesConfiguredRatio() {

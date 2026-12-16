@@ -40,41 +40,25 @@ struct FlowmodoraApp: App {
         // declared first opens an uninvited window on an app that must stay
         // menu-bar-only.
         MenuBarExtra {
-            PopoverView().environment(store)
-                .modifier(FlowThemeStyle(theme: store.theme, isPopover: true))
-                .preferredColorScheme(preferredColorScheme)
+            PopoverView().flowScene(store, isPopover: true)
         } label: {
             MenuBarLabel().environment(store)
         }
         .menuBarExtraStyle(.window)
 
         Window("History", id: "history") {
-            HistoryView().environment(store)
-                .modifier(FlowThemeStyle(theme: store.theme))
-                .preferredColorScheme(preferredColorScheme)
+            HistoryView().flowScene(store)
         }
         .defaultSize(width: 460, height: 520)
 
         Window("Statistics", id: "statistics") {
-            StatisticsView().environment(store)
-                .modifier(FlowThemeStyle(theme: store.theme))
-                .preferredColorScheme(preferredColorScheme)
+            StatisticsView().flowScene(store)
         }
         .defaultSize(width: 720, height: 780)
 
         Window("Settings", id: "settings") {
-            SettingsView().environment(store)
-                .modifier(FlowThemeStyle(theme: store.theme))
-                .preferredColorScheme(preferredColorScheme)
+            SettingsView().flowScene(store)
         }
         .defaultSize(width: 540, height: 800)
-    }
-
-    private var preferredColorScheme: ColorScheme? {
-        switch store.settings.appearance {
-        case .system: return nil
-        case .light: return .light
-        case .dark: return .dark
-        }
     }
 }

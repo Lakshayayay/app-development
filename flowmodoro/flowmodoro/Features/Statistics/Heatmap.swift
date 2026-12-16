@@ -83,11 +83,18 @@ struct HeatmapSection: View {
             .accessibilityLabel("Past year focus heatmap")
             .accessibilityValue("\(formatDuration(total)) focused")
             HStack {
-                Text(caption).font(.caption).foregroundStyle(.secondary)
+                Text(caption)
+                    .font(.caption)
+                    .foregroundStyle(hovered == nil ? theme.secondary : theme.flow)
+                    .padding(.horizontal, hovered == nil ? 0 : 8)
+                    .padding(.vertical, 3)
+                    .background(hovered == nil ? Color.clear : theme.flowSoft, in: Capsule())
                 Spacer()
                 legend
             }
         }
+        .padding(16)
+        .flowCard()
         .onAppear { hasAppeared = true }
     }
 

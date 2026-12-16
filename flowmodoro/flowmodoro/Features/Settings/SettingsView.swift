@@ -4,17 +4,28 @@ import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @Environment(AppStore.self) private var store
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
         Form {
-            Section("General") {
-                Toggle("Launch at Login", isOn: Binding(get: { store.loginItemService.isEnabled }, set: store.setLaunchAtLogin))
-                Picker("Theme", selection: Binding(get: { store.theme }, set: store.setTheme)) {
-                    ForEach(ThemeOption.allCases) { Text($0.title).tag($0) }
+            Section {
+                ThemePicker()
+                Picker("Transparency", selection: Binding(get: { store.glass }, set: store.setGlass)) {
+                    ForEach(GlassLevel.allCases) { Text($0.title).tag($0) }
                 }
+                .pickerStyle(.segmented)
+                .disabled(reduceTransparency)
                 Picker("Appearance", selection: Binding(get: { store.settings.appearance }, set: { store.settings.appearance = $0; store.updateSettings() })) {
                     ForEach(AppearancePreference.allCases) { Text($0.rawValue.capitalized).tag($0) }
                 }
+                .pickerStyle(.segmented)
+            } header: {
+                Text("Look")
+            } footer: {
+                if reduceTransparency { Text("Reduce Transparency is on in System Settings, so windows stay solid.") }
+            }
+            Section("General") {
+                Toggle("Launch at Login", isOn: Binding(get: { store.loginItemService.isEnabled }, set: store.setLaunchAtLogin))
                 Toggle("Notifications", isOn: Binding(get: { store.settings.notificationsEnabled }, set: { store.settings.notificationsEnabled = $0; store.updateSettings() }))
                 Toggle("Sounds", isOn: Binding(get: { store.settings.soundEnabled }, set: {
                     store.settings.soundEnabled = $0
@@ -26,12 +37,15 @@ struct SettingsView: View {
                 Picker("Default mode", selection: Binding(get: { store.settings.selectedMode }, set: store.setMode)) {
                     ForEach(FocusMode.allCases) { Text($0.title).tag($0) }
                 }
-                HStack { Text("Flowmodoro break ratio"); Spacer(); Stepper(value: Binding(get: { store.settings.flowBreakRatio }, set: { store.settings.flowBreakRatio = max(1, $0); store.updateSettings() }), in: 1...20, step: 1) { Text("1:\(Int(store.settings.flowBreakRatio))") } }
+                LabeledContent("Flowmodoro break ratio") {
+                    Stepper(value: Binding(get: { store.settings.flowBreakRatio }, set: { store.settings.flowBreakRatio = max(1, $0); store.updateSettings() }), in: 1...20, step: 1) {
+                        Text("1:\(Int(store.settings.flowBreakRatio))").monospacedDigit()
+                    }
+                }
                 Toggle("Auto-start Flowmodoro break", isOn: Binding(get: { store.settings.flowAutoStartBreak }, set: { store.settings.flowAutoStartBreak = $0; store.updateSettings() }))
                 PomodoroConfigFields()
                 Toggle("Show Pause button", isOn: Binding(get: { store.settings.showPauseButton }, set: { store.settings.showPauseButton = $0; store.updateSettings() }))
-                HStack {
-                    Text("Daily goal"); Spacer()
+                LabeledContent("Daily goal") {
                     DurationStepper(
                         value: Binding(get: { store.settings.dailyFocusGoal }, set: { store.settings.dailyFocusGoal = $0; store.updateSettings() }),
                         range: 5 * 60...8 * 60 * 60, step: 5 * 60

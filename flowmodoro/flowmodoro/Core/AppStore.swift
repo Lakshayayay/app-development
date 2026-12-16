@@ -14,10 +14,16 @@ final class AppStore {
 
     private let defaults: UserDefaults
     private(set) var theme: ThemeOption
+    private(set) var glass: GlassLevel
 
     func setTheme(_ theme: ThemeOption) {
         self.theme = theme
         defaults.set(theme.rawValue, forKey: ThemeOption.preferenceKey)
+    }
+
+    func setGlass(_ glass: GlassLevel) {
+        self.glass = glass
+        defaults.set(glass.rawValue, forKey: GlassLevel.preferenceKey)
     }
 
     private(set) var settings: AppSettingsRecord
@@ -64,6 +70,7 @@ final class AppStore {
     init(modelContainer: ModelContainer, defaults: UserDefaults) {
         self.defaults = defaults
         theme = ThemeOption(storedValue: defaults.string(forKey: ThemeOption.preferenceKey))
+        glass = GlassLevel(storedValue: defaults.string(forKey: GlassLevel.preferenceKey))
         modelContext = ModelContext(modelContainer)
         backups = Backups(defaults: defaults)
         backupFolderName = backups.folderURL?.lastPathComponent

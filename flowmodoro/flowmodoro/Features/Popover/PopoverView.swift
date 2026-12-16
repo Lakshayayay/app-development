@@ -46,7 +46,7 @@ struct PopoverView: View {
     private var header: some View {
         HStack {
             Text(store.timer.phase == .idle ? "Ready to focus" : phaseTitle)
-                .font(.title3.weight(.semibold))
+                .font(.system(size: 19, weight: .semibold, design: .rounded))
             Spacer()
             Picker("Mode", selection: Binding(get: { store.settings.selectedMode }, set: store.setMode)) {
                 ForEach(FocusMode.allCases) { mode in Text(mode.title).tag(mode) }
@@ -65,10 +65,11 @@ struct PopoverView: View {
                 Spacer()
                 Button { withExpandCollapse { showingNewTask = true } } label: {
                     Image(systemName: "plus")
-                        .frame(width: 22, height: 22)
-                        .contentShape(Rectangle())
+                        .frame(width: 24, height: 24)
+                        .contentShape(Circle())
                 }
-                .springButtonStyle()
+                .buttonStyle(.plain)
+                .glassEffect(.regular.interactive(), in: .circle)
                 .help("New task")
             }
             // Only top-level tasks (domains) list directly; subtasks render
@@ -77,25 +78,21 @@ struct PopoverView: View {
             let completedTasks = store.tasks.filter { $0.isCompleted && $0.parentID == nil }
             if activeTasks.isEmpty && completedTasks.isEmpty {
                 VStack(spacing: 8) {
-                    Image(theme.theme.artworkName + "Empty")
-                        .resizable()
-                        .scaledToFit()
+                    ThemeArtwork(moment: .empty)
                         .frame(width: 144, height: 108)
-                        .accessibilityHidden(true)
                     Text("Pick one thing to start").font(.subheadline.weight(.medium))
                     Text("Your tasks stay local on this Mac.")
                         .font(.caption)
                         .foregroundStyle(theme.secondary)
                     if !showingNewTask {
                         Button("Create your first task") { withExpandCollapse { showingNewTask = true } }
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(.glassProminent)
                             .foregroundStyle(theme.onAccent)
                     }
                 }
                 .frame(maxWidth: .infinity)
                 .padding(12)
-                .background(theme.tile, in: RoundedRectangle(cornerRadius: 12))
-                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(theme.border.opacity(0.55)))
+                .flowCard()
             } else {
                 ScrollView {
                     VStack(spacing: 2) {
@@ -150,26 +147,43 @@ struct PopoverView: View {
         VStack(spacing: 12) {
             if store.timer.phase == .suggestedBreak, let duration = store.timer.snapshot.suggestedBreak {
                 HStack(spacing: 10) {
-                    Image(theme.theme.artworkName + "Break")
-                        .resizable()
-                        .scaledToFit()
+                    ThemeArtwork(moment: .rest)
                         .frame(width: 64, height: 48)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("Break ready").font(.subheadline.weight(.semibold))
-                        Text("Suggested break · \(formatDuration(duration))")
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(breakTitle)
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(theme.rest)
+                        Text(breakDetail(duration))
                             .font(.caption)
                             .foregroundStyle(theme.secondary)
                     }
                     Spacer(minLength: 0)
                 }
-                .padding(8)
-                .background(theme.rest.opacity(0.09), in: RoundedRectangle(cornerRadius: 12))
+                .accessibilityElement(children: .combine)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .flowCard(fill: theme.restSoft, border: theme.rest)
             }
             TimerView()
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 14)
+    }
+
+    /// The session that earned this break is the newest one: it is recorded
+    /// right before the timer suggests the break.
+    private var breakTitle: String {
+        guard let session = store.sessions.first else { return "Break ready" }
+        return "Nice \(formatDuration(session.focusedDuration)) session!"
+    }
+
+    private func breakDetail(_ duration: TimeInterval) -> String {
+        // Minutes and seconds: a Flowmodoro break is rarely a whole minute.
+        let length = Duration.seconds(duration.rounded()).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .narrow))
+        if store.timer.mode == .flowmodoro {
+            return "You earned \(length) of break (1:\(Int(store.settings.flowBreakRatio)) ratio)."
+        }
+        return "You earned \(length) of \(store.timer.snapshot.breakKind == .long ? "long break" : "break")."
     }
 
     private var canResetToday: Bool {
@@ -229,16 +243,25 @@ struct PopoverView: View {
                 Button("History") { open("history") }
                 Button("Statistics") { open("statistics") }
                 Divider()
+                Picker("Theme", selection: Binding(get: { store.theme }, set: store.setTheme)) {
+                    ForEach(ThemeOption.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.menu)
                 Button("Settings") { open("settings") }
                 Divider()
                 Button("Quit Flowmodora") { NSApplication.shared.terminate(nil) }
             } label: {
-                Image(systemName: "ellipsis.circle")
-                    .font(.system(size: 15.6))
-                    .frame(minWidth: 26, minHeight: 26)
-                    .contentShape(Rectangle())
+                // The glass circle is the ring; the glyph is just the dots.
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 13, weight: .semibold))
+                    .frame(width: 16, height: 16)
             }
-                .menuStyle(.borderlessButton)
+            .menuStyle(.button)
+            .buttonStyle(.glass)
+            .buttonBorderShape(.circle)
+            .menuIndicator(.hidden)
+            .accessibilityLabel("More")
+            .fixedSize()
         }
     }
 
