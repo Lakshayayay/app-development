@@ -18,8 +18,8 @@ TimerEngine      SwiftData        system services
        pure local derivation
 ```
 
-The app uses both a standard `WindowGroup` and a `MenuBarExtra` popover as
-primary surfaces. `AppStore` uses the `@Observable` macro to own durable
+The app's primary surface is a `MenuBarExtra` popover; History, Statistics
+and Settings are separate `Window` scenes opened from it. `AppStore` uses the `@Observable` macro to own durable
 model access and translate user actions into domain operations. `TimerEngine`
 (also `@Observable`) owns all timer transitions and never depends on a view.
 `StatisticsEngine` is a pure calculator over copied session values, so
@@ -42,8 +42,7 @@ decrementing counter; displayed values are always derived from persisted
 timestamps and pause-adjusted values.
 
 The app is marked `LSUIElement` so it behaves as a menu-bar utility instead
-of occupying the Dock. Secondary windows are opened from the popover for
-history, statistics, and settings.
+of occupying the Dock.
 
 ## Data model
 
@@ -79,6 +78,7 @@ already exist on disk.
 ### State transitions
 ```text
 idle → focus → pausedFocus → focus
+breakTimer → pausedBreak → breakTimer
 focus → suggestedBreak → breakTimer → idle
 focus → breakTimer                 (automatic Flowmodora break)
 focus → breakTimer → focus         (Pomodoro auto-start, plan permitting)
@@ -126,7 +126,8 @@ the single store and nothing touches the network.
 is a copy of it, never a second store the app reads from.
 
 - **Format.** `BackupFile`: a `version`, `exportedAt`, and plain Codable
-  copies of every live `FocusTask`, `FocusSessionRecord`, and the settings
+  copies of every `FocusTask` (deleted ones included, so their sessions keep
+  a title), every live `FocusSessionRecord`, and the settings
   (all but Launch at Login, which belongs to each Mac). Pretty-printed with
   sorted keys; dates are ISO 8601 with milliseconds. Fields added later must
   be Optional so older files still decode — the `TimerSnapshot` rule.
@@ -164,8 +165,7 @@ work → break → next work (including a rounds-limited run ending cleanly);
 history/statistics windows from the popover.
 
 Failure-oriented manual checks should include denied notification
-permission, failed login-item registration, unavailable network, process
-relaunch with a running snapshot, and a countdown target that passed while
+permission, failed login-item registration, process relaunch with a running snapshot, and a countdown target that passed while
 the popover was closed or the Mac was asleep.
 
 Run: `xcodebuild test -project flowmodoro/flowmodoro.xcodeproj -scheme
@@ -195,23 +195,18 @@ Statistics, sweep the pointer over a chart) — this is a `MenuBarExtra`
 popover, not a normal window, and isn't reliably reachable through
 AppleScript/System Events (a status-item click is scriptable, but the
 popover it opens exposes no AX window — `windows` returns 0 right after the
-click). Confirmed again on the Task 3.4 pass (2026-09-17): the status-item
-click succeeds, `windows` still returns 0 immediately after, and `DemoData`
-seeds tasks without selecting one, so even the ⌘⌥S global hotkey has nothing
-to start. These numbers still need to be gathered by hand: open the popover,
-select a task, run S2/S3, then open Statistics and sweep the pointer for S4.
-`xcrun xctrace list templates` confirms the `SwiftUI` template is available
-on this machine for that pass.
+click). These numbers still need to be gathered by hand: start a timer, run
+S2/S3, then open Statistics and sweep the pointer for S4.
 
 ## Decisions log
 
 Append a new entry here whenever a non-obvious technical call is made.
 
-### MenuBarExtra & WindowGroup pluggability
-- Decision: hybrid `MenuBarExtra` (`.menuBarExtraStyle(.window)`) +
-  `WindowGroup` (`.windowStyle(.hiddenTitleBar)`).
-- Reason: lets the UI run as a pure menu-bar item or a standalone window,
-  decoupling the UI layer from app lifecycle.
+### MenuBarExtra with separate Window scenes
+- Decision: a `MenuBarExtra` (`.menuBarExtraStyle(.window)`) popover, plus
+  `Window` scenes for History, Statistics and Settings.
+- Reason: a native menu-bar app with no hand-managed popover. `MenuBarExtra`
+  must be the first scene, or SwiftUI opens a stray window at launch.
 - Alternative: a manual AppKit `NSStatusItem` + `NSPopover`.
 - Source: Apple `MenuBarExtra`/`MenuBarExtraStyle` docs, Xcode 26 SDK.
 

@@ -122,7 +122,7 @@ If the answer isn't obviously yes, simplify.
 - A single shared 1 Hz clock drives every ticking display; only the timer
   ring's own view re-renders on each tick, not the surrounding controls.
 - SwiftData persistence for tasks, sessions, settings; all local.
-- History and Today/Week/Month/Year/Total statistics: a daily goal, a
+- History and Week/Month/Year/All statistics: a daily goal, a
   current/best streak, a today-vs-goal ring, a 52-week heatmap, accent-
   gradient period bar charts with a goal line and rising-bar entrance,
   and a by-task breakdown (up to 8 named tasks plus "Other") — all
@@ -164,28 +164,10 @@ If the answer isn't obviously yes, simplify.
 
 ## Outstanding work
 
-The Pomodoro-config/stats-restyle/performance/security pass (Pomodoro
-pre-start configuration, "poppier" Statistics, ring/click-path performance,
-and a security pass) is done and merged to `master` as ordinary commits —
-see git log for the task-by-task history. Two items from that work still
-need a human, not more code:
-
-- **S2–S4 perf click-through.** S1 (idle, closed) was re-measured at 0.1%
-  CPU / 0.0 wakeups, unchanged from before. S2–S4 (timer running, popover
-  open) still need a manual click-through with `top -l 61 -s 1 -stats
-  pid,cpu,idlew -pid $PID` — no scriptable path exists yet: a status-item
-  click is AppleScript/System-Events-reachable, but the popover it opens
-  exposes no AX window to drive from a script.
-
-A follow-up round fixed the remaining "press it once or twice" feel
-(missing hit target on the 52pt timer buttons, duplicate press-feedback
-systems fighting each other, the popover resizing on every Start/Stop) and
-rebalanced the popover (smaller ring, scrolling task list, collapsed
-duplicate time label) and Statistics ("By task" grown into the space freed
-by dropping the milestone chart). Typechecked against the real macOS SDK
-(Xcode's own build/test tooling isn't available in every environment this
-project is worked in) but not yet run through Xcode's `xcodebuild test` or
-a manual click-through on a real build — do that before calling it done.
+- **S2–S4 perf click-through.** S1 (idle, closed) measures 0.1% CPU / 0.0
+  wakeups. S2–S4 (timer running, popover open) still need a manual
+  click-through — see Performance in `ARCHITECTURE.md` for the method and why
+  it can't be scripted.
 
 ## Where the deeper detail lives
 

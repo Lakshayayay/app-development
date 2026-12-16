@@ -33,12 +33,9 @@ DerivedData/
 *.pem
 *.p8
 *credentials*
-*supabase_key*
 
 # Scratch & temporary scripts
 *.scratch.swift
-flowmodoro/patch_contentview.swift
-flowmodoro/test.swift
 
 # Superpowers SDD scratch workspace (ledgers, briefs, review packages)
 .superpowers/

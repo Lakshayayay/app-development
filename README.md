@@ -36,11 +36,6 @@ focus timer still uses the steaming-cup hint; a break no longer looks like one.
 The footer’s Today summary and overflow menu are 20% larger, with matching
 minimum hit targets. The popover’s width, order, and calm rhythm stay the same.
 
-> Fresh v2 screenshots are deliberately not included in this checkout: the
-> required Debug `-demoData` menu-bar surface was unavailable to capture in
-> this environment. The tour below remains genuine historical app imagery;
-> add only `-demoData` screenshots before publishing.
-
 ## What it is
 
 Most timer apps want to be the center of attention: a big window, a loud
@@ -154,7 +149,7 @@ point Flowmodora at a folder (iCloud Drive works well) for automatic backups.
   and nothing ever leaves your Mac unless you choose a backup folder.
 - **Automatic backups** — pick a folder once (iCloud Drive is suggested)
   and Flowmodora saves a readable JSON copy of your tasks, sessions and
-  settings after every change, keeping the last 14 days. Restore it from
+  settings after every change, keeping the 14 most recent daily files. Restore it from
   Settings after a reset or on a new Mac.
 
 ## Under the hood
@@ -191,7 +186,7 @@ TimerEngine      SwiftData          system services
 
 **State & data**
 - **SwiftData** is the single source of truth for tasks, sessions, and
-  settings — four small, intentionally minimal models, no premature
+  settings — three small, intentionally minimal models, no premature
   generality.
 - The *running* timer is not SwiftData: it's a small `Codable` snapshot in
   `UserDefaults`, restored on launch. This means the running timer survives
