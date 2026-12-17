@@ -97,7 +97,7 @@ private struct HeroRow: View {
                     }
                 Text(todayProgress >= 1 ? "Today · Goal met" : "Today")
                     .font(.caption)
-                    .foregroundStyle(todayProgress >= 1 ? theme.flow : theme.secondary)
+                    .foregroundStyle(todayProgress >= 1 ? theme.accent : theme.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.vertical, 12)
@@ -108,12 +108,12 @@ private struct HeroRow: View {
                 value: "\(counted ? store.streak.current : 0) day\(store.streak.current == 1 ? "" : "s")",
                 detail: "Best \(store.streak.best)",
                 symbol: store.streak.current > 0 ? "flame.fill" : "flame",
-                tint: store.streak.current > 0 ? theme.streak : theme.secondary
+                tint: store.streak.current > 0 ? theme.accent : theme.secondary
             )
             .padding(12)
             .frame(maxHeight: .infinity, alignment: .top)
             .flowCard()
-            StatTile(title: "This week", value: formatDuration(counted ? thisWeek : 0), detail: weekTrend, symbol: "calendar", tint: theme.flow)
+            StatTile(title: "This week", value: formatDuration(counted ? thisWeek : 0), detail: weekTrend, symbol: "calendar", tint: theme.accent)
                 .padding(12)
                 .frame(maxHeight: .infinity, alignment: .top)
                 .flowCard()
@@ -177,10 +177,10 @@ private struct ProgressRing: View {
 
     var body: some View {
         ZStack {
-            Circle().stroke(Color.secondary.opacity(0.2), lineWidth: lineWidth)
+            Circle().stroke(theme.track, lineWidth: lineWidth)
             Circle()
                 .trim(from: 0, to: progress)
-                .stroke(theme.flow, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .stroke(theme.accent, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
         }
     }

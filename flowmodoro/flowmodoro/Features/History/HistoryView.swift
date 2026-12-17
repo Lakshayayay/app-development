@@ -76,10 +76,10 @@ struct HistoryView: View {
             VStack(alignment: .trailing, spacing: 3) {
                 Text(formatDuration(session.focusedDuration)).font(.body.monospacedDigit())
                 Text(session.mode.title).font(.caption)
-                    .foregroundStyle(session.mode == .flowmodoro ? theme.flow : theme.pomodoro)
+                    .foregroundStyle(theme.accent)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
-                    .background(session.mode == .flowmodoro ? theme.flowSoft : theme.pomodoroSoft, in: Capsule())
+                    .background(theme.accentSoft, in: Capsule())
             }
             Button { pendingDelete = session } label: { Image(systemName: "trash") }
                 .buttonStyle(.borderless)

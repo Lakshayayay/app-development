@@ -38,7 +38,6 @@ struct PopoverView: View {
         }
         .padding(18)
         .animation(reduceMotion ? nil : .phase, value: store.timer.phase)
-        .settleIn()
         .frame(width: 396)
         .fixedSize(horizontal: false, vertical: true)
         .alert("Flowmodora", isPresented: Binding(get: { store.alertMessage != nil }, set: { if !$0 { store.alertMessage = nil } })) {
@@ -84,7 +83,7 @@ struct PopoverView: View {
             let completedTasks = store.tasks.filter { $0.isCompleted && $0.parentID == nil }
             if activeTasks.isEmpty && completedTasks.isEmpty {
                 VStack(spacing: 8) {
-                    ThemeArtwork(moment: .empty)
+                    ThemeArtwork()
                         .frame(width: 144, height: 108)
                     Text("Pick one thing to start").font(.subheadline.weight(.medium))
                     Text("Your tasks stay local on this Mac.")
@@ -152,47 +151,9 @@ struct PopoverView: View {
     }
 
     private var timerSection: some View {
-        VStack(spacing: 12) {
-            if store.timer.phase == .suggestedBreak, let duration = store.timer.snapshot.suggestedBreak {
-                HStack(spacing: 10) {
-                    ThemeArtwork(moment: .rest)
-                        .frame(width: 64, height: 48)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(breakTitle)
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(theme.rest)
-                        Text(breakDetail(duration))
-                            .font(.caption)
-                            .foregroundStyle(theme.secondary)
-                    }
-                    Spacer(minLength: 0)
-                }
-                .accessibilityElement(children: .combine)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 10)
-                .flowCard(fill: theme.restSoft, border: theme.rest)
-                .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .bottom)))
-            }
-            TimerView()
-        }
-        .frame(maxWidth: .infinity)
+        TimerView()
+            .frame(maxWidth: .infinity)
         .padding(.top, 14)
-    }
-
-    /// The session that earned this break is the newest one: it is recorded
-    /// right before the timer suggests the break.
-    private var breakTitle: String {
-        guard let session = store.sessions.first else { return "Break ready" }
-        return "Nice \(formatDuration(session.focusedDuration)) session!"
-    }
-
-    private func breakDetail(_ duration: TimeInterval) -> String {
-        // Minutes and seconds: a Flowmodoro break is rarely a whole minute.
-        let length = Duration.seconds(duration.rounded()).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .narrow))
-        if store.timer.mode == .flowmodoro {
-            return "You earned \(length) of break (1:\(Int(store.settings.flowBreakRatio)) ratio)."
-        }
-        return "You earned \(length) of \(store.timer.snapshot.breakKind == .long ? "long break" : "break")."
     }
 
     private var canResetToday: Bool {
@@ -234,7 +195,7 @@ struct PopoverView: View {
                     Text("Today \(formatDuration(store.todayTotal))")
                     if store.streak.current > 0 {
                         Label("\(store.streak.current)", systemImage: "flame.fill")
-                            .foregroundStyle(theme.streak)
+                            .foregroundStyle(theme.accent)
                             .accessibilityLabel("\(store.streak.current) day streak")
                     }
                 }

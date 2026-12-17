@@ -9,7 +9,7 @@ struct TimerView: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            TimerRing(accent: phaseAccent)
+            TimerRing()
             if showsConfig {
                 PomodoroConfigCard()
                     .transition(.expandCollapse)
@@ -23,17 +23,6 @@ struct TimerView: View {
         store.timer.phase == .idle && store.settings.selectedMode == .pomodoro
     }
 
-    private var phaseAccent: Color {
-        switch store.timer.phase {
-        case .suggestedBreak, .breakTimer, .pausedBreak:
-            return theme.rest
-        case .idle:
-            return store.settings.selectedMode == .pomodoro ? theme.pomodoro : theme.flow
-        case .focus, .pausedFocus:
-            return store.timer.mode == .pomodoro ? theme.pomodoro : theme.flow
-        }
-    }
-
     /// The only part of the timer UI that reads the 1 Hz clock. With it split
     /// out, a tick re-renders just this view; TimerView.body and its
     /// glass controls no longer depend on `timer.now`.
@@ -42,7 +31,6 @@ struct TimerView: View {
         @Environment(\.flowTheme) private var theme
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @AppStorage("hideMenuBarTimer") private var hideTimer = false
-        let accent: Color
         /// Center line of the 12pt stroke, shared by the track and the arc
         /// (Figma TimerRing: 184pt outer edge).
         private static let ring: CGFloat = 172
@@ -60,7 +48,7 @@ struct TimerView: View {
                 ZStack {
                     if showsGlow {
                         Circle()
-                            .fill(accent.opacity(0.09))
+                            .fill(theme.accent.opacity(0.09))
                             .frame(width: 212, height: 212)
                             .accessibilityHidden(true)
                     }
@@ -74,7 +62,7 @@ struct TimerView: View {
 
                     Circle()
                         .trim(from: 0, to: progress)
-                        .stroke(accent, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                        .stroke(theme.accent, style: StrokeStyle(lineWidth: 12, lineCap: .round))
                         .frame(width: Self.ring, height: Self.ring)
                         .rotationEffect(.degrees(-90))
                         .opacity(isPaused ? 0.5 : 1)
@@ -104,11 +92,11 @@ struct TimerView: View {
 
                         Text(subtitle)
                             .font(.system(size: 13, weight: .medium))
-                            .foregroundStyle(store.timer.phase == .idle && progress == 0 ? theme.secondary : accent)
+                            .foregroundStyle(store.timer.phase == .idle && progress == 0 ? theme.secondary : theme.accent)
                             .frame(minHeight: 18)
                     }
                     .overlay(alignment: .bottom) {
-                        Image(systemName: "cup.and.heat.waves")
+                        Image(systemName: "eye.slash")
                             .font(.caption)
                             .foregroundStyle(theme.secondary)
                             .offset(y: 17)
@@ -127,9 +115,8 @@ struct TimerView: View {
 
         private var showsGlow: Bool {
             switch store.timer.phase {
-            case .focus, .pausedFocus, .breakTimer, .pausedBreak: true
+            case .focus, .pausedFocus, .breakTimer, .pausedBreak, .suggestedBreak: true
             case .idle: store.settings.selectedMode == .pomodoro && store.settings.selectedTaskID != nil
-            case .suggestedBreak: false
             }
         }
 
@@ -147,12 +134,8 @@ struct TimerView: View {
             case .idle:
                 return store.settings.selectedMode == .pomodoro && store.settings.selectedTaskID != nil ? 1 : 0
             case .suggestedBreak:
-                if store.timer.mode == .flowmodoro {
-                    return 1 / max(1, store.settings.flowBreakRatio)
-                }
-                let work = store.timer.snapshot.plannedDuration ?? store.settings.pomodoroWorkDuration
-                let rest = store.timer.snapshot.suggestedBreak ?? 0
-                return work > 0 ? min(1, rest / work) : 0
+                // Full, so starting the break counts down from where it is.
+                return 1
             case .focus, .pausedFocus:
                 if store.timer.mode == .flowmodoro {
                     // No fixed end to show a fraction of, so the ring reads like
@@ -198,7 +181,9 @@ struct TimerView: View {
                 }
                 return store.timer.mode == .flowmodoro ? "Flow · Deep Work" : "Focusing"
             case .breakTimer, .pausedBreak: return store.timer.snapshot.breakKind == .long ? "Long break" : "Break · Breathe"
-            case .suggestedBreak: return "Suggested break"
+            case .suggestedBreak:
+                if store.timer.mode == .flowmodoro { return "Earned · 1:\(Int(store.settings.flowBreakRatio)) ratio" }
+                return store.timer.snapshot.breakKind == .long ? "Long break earned" : "Break earned"
             case .idle:
                 if store.settings.selectedTaskID == nil { return "Select a task" }
                 let rounds = store.settings.pomodoroRounds
@@ -221,7 +206,7 @@ struct TimerView: View {
         GlassEffectContainer(spacing: 20) {
             HStack(spacing: 20) {
                 ForEach(activeButtons) { button in
-                    let fill = button.isProminent ? phaseAccent : theme.tile
+                    let fill = button.isProminent ? theme.accent : theme.tile
                     Button(action: button.action) {
                         Image(button.asset)
                             .renderingMode(.template)
@@ -232,7 +217,7 @@ struct TimerView: View {
                     .buttonStyle(.plain)
                     .background(reduceTransparency ? fill : .clear, in: .circle)
                     .glassEffect(
-                        reduceTransparency ? .identity : .regular.tint(button.isProminent ? phaseAccent : nil).interactive(),
+                        reduceTransparency ? .identity : .regular.tint(button.isProminent ? theme.accent : nil).interactive(),
                         in: .circle
                     )
                     .glassEffectID(button.id, in: glassNamespace)

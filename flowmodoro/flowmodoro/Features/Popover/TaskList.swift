@@ -77,7 +77,7 @@ struct TaskRow: View {
         HStack(spacing: 8) {
             Button { withAnimation(reduceMotion ? nil : .snap) { store.toggleTask(task) } } label: {
                 Image(systemName: task.isCompleted ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(task.isCompleted ? theme.flow : theme.secondary)
+                    .foregroundStyle(task.isCompleted ? theme.accent : theme.secondary)
                     .contentTransition(.symbolEffect(.replace))
                     .frame(width: 22, height: 22)
                     .contentShape(Rectangle())
@@ -95,10 +95,10 @@ struct TaskRow: View {
                     if isDomain && subtaskCount > 0 {
                         Text("\(completedSubtaskCount)/\(subtaskCount)")
                             .font(.caption2.monospacedDigit())
-                            .foregroundStyle(theme.flow)
+                            .foregroundStyle(theme.accent)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 1)
-                            .background(theme.flowSoft, in: Capsule())
+                            .background(theme.accentSoft, in: Capsule())
                     }
                     Spacer(minLength: 8)
                     Text(timeLabel)
@@ -133,14 +133,14 @@ struct TaskRow: View {
         .anchorPreference(key: SelectionBounds.self, value: .bounds) { isSelected ? $0 : nil }
         .overlay {
             RoundedRectangle(cornerRadius: 6)
-                .fill(theme.flow.opacity(isHovered ? 0.05 : 0))
+                .fill(theme.accent.opacity(isHovered ? 0.05 : 0))
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
         .overlay {
             if isTiming {
                 RoundedRectangle(cornerRadius: 6)
-                    .strokeBorder(theme.flow)
+                    .strokeBorder(theme.accent)
                     .allowsHitTesting(false)
             }
         }

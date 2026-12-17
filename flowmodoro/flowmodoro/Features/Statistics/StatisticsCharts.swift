@@ -1,14 +1,6 @@
 import Charts
 import SwiftUI
 
-private extension LinearGradient {
-    /// The accent, lifted toward white at the top: more "pop" than a flat
-    /// fill while staying the app's single accent hue in light and dark.
-    static func barFill(_ accent: Color) -> LinearGradient {
-        LinearGradient(colors: [accent.mix(with: .white, by: 0.15), accent], startPoint: .top, endPoint: .bottom)
-    }
-}
-
 /// Readout for a selected mark: a Liquid Glass capsule floating over the
 /// chart, like the popover's controls. Text stays in primary and secondary
 /// colors, never the series color.
@@ -51,7 +43,7 @@ struct ProgressSection: View {
                     ForEach(daily) { day in
                         BarMark(x: .value("Day", day.date, unit: .day),
                                 y: .value("Minutes", hasAppeared ? day.duration / 60 : 0))
-                            .foregroundStyle(LinearGradient.barFill(theme.flow).opacity(barOpacity(day)))
+                            .foregroundStyle(theme.accent.opacity(barOpacity(day)))
                             .cornerRadius(4)
                     }
                     RuleMark(y: .value("Goal", goal / 60))
@@ -87,9 +79,8 @@ struct ProgressSection: View {
     }
 
     private func barOpacity(_ day: DailyFocus) -> Double {
-        let base = day.duration >= goal ? 1 : 0.45
-        guard let match else { return base }
-        return match.date == day.date ? 1 : base * 0.5
+        guard let match else { return 1 }
+        return match.date == day.date ? 1 : 0.5
     }
 }
 
@@ -121,7 +112,7 @@ struct TaskBreakdownSection: View {
                             let room = max(0, space.size.width - Self.durationWidth)
                             HStack(spacing: 8) {
                                 Capsule()
-                                    .fill(theme.flow)
+                                    .fill(theme.accent)
                                     .frame(width: longest > 0 ? max(4, room * bar.duration / longest) : 4, height: 12)
                                 Text(formatDuration(bar.duration))
                                     .font(.caption.monospacedDigit())

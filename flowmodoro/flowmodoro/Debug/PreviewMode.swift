@@ -63,6 +63,10 @@ enum PreviewMode {
                 // which would otherwise shrink them to thumbnails.
                 window.level = .floating
                 window.collectionBehavior = [.stationary, .canJoinAllSpaces]
+                // Sharp (2x) pictures: move to a Retina screen if one is attached.
+                if let retina = NSScreen.screens.first(where: { $0.backingScaleFactor == 2 }) {
+                    window.setFrameTopLeftPoint(NSPoint(x: retina.visibleFrame.minX + 40, y: retina.visibleFrame.maxY))
+                }
                 NSApp.activate(ignoringOtherApps: true)
                 window.makeKeyAndOrderFront(nil)
                 let backdrop = args.contains("-backdrop") ? Self.backdrop(behind: window) : nil

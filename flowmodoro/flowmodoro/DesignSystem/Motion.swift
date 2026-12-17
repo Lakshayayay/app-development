@@ -56,26 +56,6 @@ extension View {
     func dropdownClip() -> some View { clipShape(Rectangle().inset(by: -4)) }
 }
 
-/// The popover content settles in from the top each time it opens. Keyframes
-/// rest at "visible", so content can never be left hidden if this doesn't run.
-private struct SettleIn: ViewModifier {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var openings = 0
-
-    func body(content: Content) -> some View {
-        content
-            .keyframeAnimator(initialValue: 1.0, trigger: openings) { view, progress in
-                view
-                    .opacity(progress)
-                    .scaleEffect(0.97 + 0.03 * progress, anchor: .top)
-            } keyframes: { _ in
-                MoveKeyframe(0.0)
-                SpringKeyframe(1.0, duration: 0.3, spring: .snappy)
-            }
-            .onAppear { if !reduceMotion { openings += 1 } }
-    }
-}
-
 /// Cards arrive one after another when a window opens.
 private struct Arrive: ViewModifier {
     let order: Int
@@ -91,7 +71,6 @@ private struct Arrive: ViewModifier {
 }
 
 extension View {
-    func settleIn() -> some View { modifier(SettleIn()) }
     func arrive(_ order: Int) -> some View { modifier(Arrive(order: order)) }
 }
 

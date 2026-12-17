@@ -33,20 +33,15 @@ private struct ThemeCard: View {
                     Circle().stroke(palette.track, lineWidth: 5)
                     Circle()
                         .trim(from: 0, to: 0.68)
-                        .stroke(palette.flow, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                        .stroke(palette.accent, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                         .rotationEffect(.degrees(-90))
-                    HStack(spacing: 3) {
-                        Circle().fill(palette.pomodoro)
-                        Circle().fill(palette.rest)
-                    }
-                    .frame(width: 17, height: 7)
                 }
                 .frame(width: 44, height: 44)
                 .accessibilityHidden(true)
                 HStack(spacing: 4) {
                     Text(title).font(.caption.weight(isSelected ? .semibold : .regular))
                     if isSelected {
-                        Image(systemName: "checkmark.circle.fill").font(.caption2).foregroundStyle(palette.flow)
+                        Image(systemName: "checkmark.circle.fill").font(.caption2).foregroundStyle(palette.accent)
                     }
                 }
                 .foregroundStyle(palette.primary)
@@ -56,7 +51,7 @@ private struct ThemeCard: View {
             .background(palette.window, in: RoundedRectangle(cornerRadius: 12))
             .overlay {
                 RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(isSelected ? palette.flow : palette.border.opacity(isHovered ? 1 : 0.5),
+                    .strokeBorder(isSelected ? palette.accent : palette.border.opacity(isHovered ? 1 : 0.5),
                                   lineWidth: isSelected ? 2 : 1)
             }
             .contentShape(RoundedRectangle(cornerRadius: 12))

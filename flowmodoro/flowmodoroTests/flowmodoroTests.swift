@@ -65,18 +65,14 @@ struct FlowmodoTests {
                 let p = FlowThemePalette(theme, dark: dark)
                 var pairs: [(String, Color, Color)] = []
                 for (ground, background) in [("window", p.window), ("tile", p.tile)] {
-                    for (name, text) in [("primary", p.primary), ("secondary", p.secondary), ("flow", p.flow),
-                                         ("pomodoro", p.pomodoro), ("rest", p.rest), ("streak", p.streak)] {
+                    for (name, text) in [("primary", p.primary), ("secondary", p.secondary), ("accent", p.accent)] {
                         pairs.append(("\(name) on \(ground)", text, background))
                     }
                 }
                 pairs += [
                     ("primary on selected", p.primary, p.selected), ("secondary on selected", p.secondary, p.selected),
-                    ("onAccent on flow", p.onAccent, p.flow), ("onAccent on pomodoro", p.onAccent, p.pomodoro),
-                    ("onAccent on rest", p.onAccent, p.rest),
-                    ("flow on flowSoft", p.flow, p.flowSoft), ("pomodoro on pomodoroSoft", p.pomodoro, p.pomodoroSoft),
-                    ("rest on restSoft", p.rest, p.restSoft), ("secondary on flowSoft", p.secondary, p.flowSoft),
-                    ("secondary on pomodoroSoft", p.secondary, p.pomodoroSoft), ("secondary on restSoft", p.secondary, p.restSoft),
+                    ("onAccent on accent", p.onAccent, p.accent),
+                    ("accent on accentSoft", p.accent, p.accentSoft), ("secondary on accentSoft", p.secondary, p.accentSoft),
                 ]
                 for (name, text, background) in pairs {
                     let values = [luminance(text), luminance(background)].sorted()
@@ -451,20 +447,37 @@ struct FlowmodoTests {
 
     @Test @MainActor func menuBarContentCoversEachPhaseAndHideState() {
         let time: TimeInterval = 4 * 60 + 32
-        #expect(MenuBarLabel.content(phase: .idle, mode: .flowmodoro, hidden: false, remaining: time, elapsed: time) == MenuBarLabelContent(symbol: "timer", text: nil))
-        #expect(MenuBarLabel.content(phase: .idle, mode: .flowmodoro, hidden: true, remaining: time, elapsed: time) == MenuBarLabelContent(symbol: "timer", text: nil))
-        #expect(MenuBarLabel.content(phase: .focus, mode: .flowmodoro, hidden: false, remaining: time, elapsed: time) == MenuBarLabelContent(symbol: nil, text: "4:32"))
-        #expect(MenuBarLabel.content(phase: .pausedFocus, mode: .flowmodoro, hidden: false, remaining: 0, elapsed: time) == MenuBarLabelContent(symbol: nil, text: "4:32"))
-        #expect(MenuBarLabel.content(phase: .focus, mode: .flowmodoro, hidden: true, remaining: time, elapsed: time) == MenuBarLabelContent(symbol: "cup.and.heat.waves", text: nil))
-        #expect(MenuBarLabel.content(phase: .focus, mode: .pomodoro, hidden: false, remaining: time, elapsed: 0) == MenuBarLabelContent(symbol: nil, text: "4:32"))
-        #expect(MenuBarLabel.content(phase: .pausedFocus, mode: .pomodoro, hidden: false, remaining: time, elapsed: 0) == MenuBarLabelContent(symbol: nil, text: "4:32"))
-        #expect(MenuBarLabel.content(phase: .pausedFocus, mode: .pomodoro, hidden: true, remaining: time, elapsed: 0) == MenuBarLabelContent(symbol: "cup.and.heat.waves", text: nil))
-        #expect(MenuBarLabel.content(phase: .breakTimer, mode: .pomodoro, hidden: false, remaining: time, elapsed: 0) == MenuBarLabelContent(symbol: nil, text: "BREAK 4:32"))
-        #expect(MenuBarLabel.content(phase: .breakTimer, mode: .pomodoro, hidden: true, remaining: time, elapsed: 0) == MenuBarLabelContent(symbol: nil, text: "BREAK"))
-        #expect(MenuBarLabel.content(phase: .pausedBreak, mode: .pomodoro, hidden: false, remaining: time, elapsed: 0) == MenuBarLabelContent(symbol: nil, text: "BREAK 4:32"))
-        #expect(MenuBarLabel.content(phase: .pausedBreak, mode: .pomodoro, hidden: true, remaining: time, elapsed: 0) == MenuBarLabelContent(symbol: nil, text: "BREAK"))
-        #expect(MenuBarLabel.content(phase: .suggestedBreak, mode: .pomodoro, hidden: false, remaining: time, elapsed: 0) == MenuBarLabelContent(symbol: nil, text: "BREAK READY"))
-        #expect(MenuBarLabel.content(phase: .suggestedBreak, mode: .pomodoro, hidden: true, remaining: time, elapsed: 0) == MenuBarLabelContent(symbol: nil, text: "BREAK READY"))
+        func label(_ phase: TimerPhase, _ mode: FocusMode = .pomodoro, hidden: Bool = false) -> MenuBarLabelContent {
+            MenuBarLabel.content(phase: phase, mode: mode, hidden: hidden, remaining: time, elapsed: 61)
+        }
+        func shows(_ symbol: String, _ text: String?, dimmed: Bool = false) -> MenuBarLabelContent {
+            MenuBarLabelContent(symbol: symbol, text: text, dimmed: dimmed)
+        }
+        #expect(label(.idle, .flowmodoro) == shows("timer", "0:00", dimmed: true))
+        #expect(label(.idle) == shows("timer", "4:32", dimmed: true))
+        #expect(label(.focus, .flowmodoro) == shows("timer", "1:01"))
+        #expect(label(.focus) == shows("timer", "4:32"))
+        #expect(label(.pausedFocus) == shows("timer", "4:32", dimmed: true))
+        #expect(label(.suggestedBreak) == shows("cup.and.saucer", "4:32", dimmed: true))
+        #expect(label(.breakTimer) == shows("cup.and.saucer", "4:32"))
+        #expect(label(.pausedBreak) == shows("cup.and.saucer", "4:32", dimmed: true))
+        #expect(label(.idle, hidden: true) == shows("timer", nil))
+        #expect(label(.focus, hidden: true) == shows("eye.slash", nil))
+        #expect(label(.pausedFocus, hidden: true) == shows("eye.slash", nil))
+        #expect(label(.suggestedBreak, hidden: true) == shows("cup.and.saucer", nil))
+        #expect(label(.breakTimer, hidden: true) == shows("cup.and.saucer", nil))
+        #expect(label(.pausedBreak, hidden: true) == shows("cup.and.saucer", nil))
+    }
+
+    /// The popover's position depends on this width.
+    @Test @MainActor func menuBarLabelKeepsOneWidth() {
+        let phases: [TimerPhase] = [.idle, .focus, .pausedFocus, .suggestedBreak, .breakTimer, .pausedBreak]
+        for hidden in [false, true] {
+            let widths = phases.map { phase in
+                MenuBarLabel.image(MenuBarLabel.content(phase: phase, mode: .flowmodoro, hidden: hidden, remaining: 272, elapsed: 754)).size.width
+            }
+            #expect(Set(widths).count == 1, "hidden \(hidden): \(widths)")
+        }
     }
 
     @Test @MainActor func freshManualStartClearsStaleRoundsCompleted() {

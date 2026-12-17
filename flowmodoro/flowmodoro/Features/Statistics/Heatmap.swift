@@ -65,7 +65,7 @@ struct HeatmapSection: View {
                                 let cell = cells[week * 7 + row]
                                 HeatmapDot(level: level(cell.duration), isToday: cell.date == today, isHovered: hovered == cell,
                                            hasAppeared: hasAppeared, animates: !reduceMotion, delay: Double(week) * 0.01,
-                                           accent: theme.flow, outline: theme.secondary)
+                                           accent: theme.accent, outline: theme.secondary)
                                     .equatable()
                                     .contentShape(Rectangle().inset(by: -Self.gap / 2))
                                     .onHover { inside in
@@ -85,10 +85,10 @@ struct HeatmapSection: View {
             HStack {
                 Text(caption)
                     .font(.caption)
-                    .foregroundStyle(hovered == nil ? theme.secondary : theme.flow)
+                    .foregroundStyle(hovered == nil ? theme.secondary : theme.accent)
                     .padding(.horizontal, hovered == nil ? 0 : 8)
                     .padding(.vertical, 3)
-                    .background(hovered == nil ? Color.clear : theme.flowSoft, in: Capsule())
+                    .background(hovered == nil ? Color.clear : theme.accentSoft, in: Capsule())
                 Spacer()
                 legend
             }
@@ -119,7 +119,7 @@ struct HeatmapSection: View {
         HStack(spacing: 4) {
             Text("Less")
             ForEach(Self.levels, id: \.self) { opacity in
-                RoundedRectangle(cornerRadius: 2).fill(theme.flow.opacity(opacity)).frame(width: 10, height: 10)
+                RoundedRectangle(cornerRadius: 2).fill(theme.accent.opacity(opacity)).frame(width: 10, height: 10)
             }
             Text("More")
         }

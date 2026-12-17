@@ -50,7 +50,7 @@ struct PomodoroConfigCard: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(summary)
                             .font(.subheadline.weight(.medium).monospacedDigit())
-                            .foregroundStyle(theme.pomodoro)
+                            .foregroundStyle(theme.accent)
                         Text(detail)
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(theme.secondary)
@@ -76,7 +76,7 @@ struct PomodoroConfigCard: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .flowCard(fill: theme.pomodoroSoft, border: theme.pomodoro)
+        .flowCard(fill: theme.accentSoft, border: theme.accent)
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .sensoryFeedback(.levelChange, trigger: summary + detail)
     }
