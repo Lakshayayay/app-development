@@ -19,25 +19,24 @@ a preview card for every theme. Phase changes, the task selection and the
 Statistics window animate, and Reduce Motion / Reduce Transparency are
 honoured. Design details: [`DESIGN.md`](DESIGN.md).
 
-A Release build of this state is installed in `/Applications` on the
-development Mac, with its existing tasks and history intact. All 33 tests pass.
+All 34 tests pass. A Release build of this state is installed in
+`/Applications` on the development Mac.
 
-## Continue from here (paused 2026-12-16)
+## Continue from here (2026-12-18)
 
-Inspection was postponed. In order:
+The Figma file and the README screenshots match this build.
 
-1. **Measure the installed app with every window closed and the timer
-   running.** This is the background cost that matters and it has not been
-   taken with the real menu-bar popover.
-2. **Look into the real popover's cost.** With the popover (and at times
-   Statistics) open and in use, the installed app read 6–31% of a core and
-   54–79 MB, well above the 2% in `ARCHITECTURE.md`'s table, which used a
-   stand-in test window. A process sample showed AppKit redrawing the menu-bar
-   item for a second display (`NSStatusItem _updateReplicants`) as a large part
-   of it. Compare one display against two, popover opened once and closed.
-3. **Check by eye:** glass over the real wallpaper, the animations, Reduce
-   Motion and Reduce Transparency.
-4. **Popover closing** is still the system's own; no custom animation.
+1. **Popover side.** The menu-bar label now keeps one width, but macOS still
+   sometimes lines up the popover's other edge with the icon (seen once for
+   about 10 seconds: about 319 pt further left). Cause unknown. Controlling it
+   means replacing `MenuBarExtra` with our own status item and popover; not
+   decided.
+2. **Measure the cost** with the timer running and every window closed. The
+   2026-12-16 build read about 3.4% of a core with Settings open.
+3. **Real popover cost:** it read 6-31% of a core while open and in use.
+   Compare one display against two.
+4. **Check by eye:** glass over the real wallpaper, Reduce Motion and Reduce
+   Transparency.
 
 ## Product principles (non-negotiable)
 
@@ -110,10 +109,9 @@ If the answer isn't obviously yes, simplify.
 
 ## Built and working
 
-- Menu-bar app (`MenuBarExtra`), no stray window at launch, subtle live
-  clock label (icon-only idle, `m:ss`/`h:mm:ss` while focusing, dimmed while
-  paused). Breaks explicitly read `BREAK m:ss` (or `BREAK` when the focus
-  clock is hidden), so a break cannot be mistaken for a hidden timer.
+- Menu-bar app (`MenuBarExtra`), no stray window at launch, live clock label
+  of one fixed width: icon and time, a cup for breaks, dimmed while idle,
+  waiting or paused, icon only when the timer is hidden.
 - Right-click the menu-bar clock for a native context menu: pause/resume,
   stop or skip, complete the running task, quit.
 - Flowmodoro (count-up + ratio break) and Pomodoro (fixed intervals, an

@@ -535,3 +535,18 @@ Append a new entry here whenever a non-obvious technical call is made.
 - Reason: a 1 s linear animation redrew the popover at full frame rate the
   whole time a timer ran, including after the popover was closed (about 15% of
   a core), to move the arc by less than half a point.
+
+### Menu-bar label is one fixed-width template image
+- Decision: `MenuBarLabel` draws icon and time into an `NSImage`
+  (`isTemplate`), with the same width in every state.
+- Reason: macOS places the popover from the item's width at the click, and the
+  menu bar ignores SwiftUI modifiers such as `.frame` and `.opacity`.
+- Limit: past an hour the time slot grows once to fit `h:mm:ss`, and hiding
+  the timer narrows the item to the icon.
+  A fixed width does not control which edge of the item macOS lines the popover
+  up with; see "Continue from here" in [`STATUS.md`](STATUS.md).
+
+### One accent color per theme
+- Decision: `FlowThemePalette.accent` is used for every phase, the charts and
+  the streak.
+- Reason: separate Pomodoro, break and streak colors read as off-theme.

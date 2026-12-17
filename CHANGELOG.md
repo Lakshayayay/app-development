@@ -14,6 +14,11 @@ All notable changes to Flowmodora are documented here.
 
 ### Changed
 
+- One accent color per theme: breaks, Pomodoro, charts and the streak follow
+  the selected theme.
+- Menu-bar label is an icon and a time of one fixed width; a cup means break.
+- The popover keeps its size from focus to break: the Break Ready card and
+  illustration and the open animation are gone.
 - Popover, Statistics and History follow the Figma layouts more closely:
   bordered cards, one card per day in History, a visible dial glow.
 - Source files are grouped by screen; documentation and screenshots trimmed to
@@ -21,6 +26,7 @@ All notable changes to Flowmodora are documented here.
 
 ### Fixed
 
+- The popover opened in different places as the menu-bar label changed width.
 - The timer ring redrew the popover non-stop, even after closing it (about 15%
   of a CPU core in a test window, 2% after the fix).
 - History, Statistics and Settings turned flat grey when unfocused.

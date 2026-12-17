@@ -112,8 +112,8 @@ lengths. Point it at a folder (iCloud Drive works well) for automatic backups.
   it, reset just that row's time, or delete it.
 - **A live menu-bar clock** — the running timer is visible in your menu
   bar at all times, so you never have to open the app to check where you
-  stand. Focus remains a clock; breaks now say `BREAK m:ss`, `BREAK`, or
-  `BREAK READY`, so they cannot be mistaken for a hidden focus timer.
+  stand. A cup icon marks a break, and the label keeps one width, so the
+  popover always opens in the same place.
   Right-click it for quick pause/resume/stop controls without opening the
   popover at all.
 - **Survives everything** — quitting the app, sleeping your Mac, or just

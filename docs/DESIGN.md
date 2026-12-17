@@ -13,6 +13,7 @@ rules, recorded totals and anything Figma doesn't cover.
 |---|---|
 | Popover states, Purple light and dark | `9:433` |
 | Statistics, History, Settings, Purple | `11:397` |
+| Six themes, light and dark | `37:3033` |
 | Coffee light / dark | `25:1720` / `25:2478` |
 | Graphite light / dark | `25:3236` / `25:3994` |
 | Motion and materials notes | `28:2320` |
@@ -30,9 +31,12 @@ Six themes, each with light and dark. Every color lives in
 colors.
 
 - **Purple** (default), **Coffee**, **Graphite** come from Figma, with their
-  own illustrations.
-- **Ocean**, **Forest**, **Rose** were added in code, not Figma. They tint the
-  Graphite arc-and-orb artwork (`ThemeArtwork`).
+  own empty-state illustrations.
+- **Ocean**, **Forest**, **Rose** were added in code first (Figma shows them on
+  the six-theme board). They tint the Graphite arc-and-orb (`ThemeArtwork`).
+
+Each theme has **one accent**, used for focus, break, Pomodoro, the charts and
+the streak flame. Phases are told apart by their words and icons.
 
 The test `everyPaletteKeepsTextReadable` checks every text/background pairing
 in all twelve palettes at 4.5:1. A new theme must pass it.
@@ -70,8 +74,14 @@ Three springs, none of them bouncy (`DesignSystem/Motion.swift`):
   is under half a point, so it isn't animated.
 - No endless loops; an idle app does no animation work.
 - Reduce Motion turns movement off.
-- macOS opens and closes the menu-bar window itself. The app only settles the
-  content in on open.
+- macOS opens and closes the menu-bar window itself. The app adds nothing.
+- The popover is the same size through focus, break ready and break.
+
+## Menu-bar label
+
+An icon and a time, drawn as one image of fixed width, so the popover always
+opens in the same place. A cup means break; a dimmed time means waiting or
+paused. Hiding the timer leaves only the icon.
 
 ## Where the app differs from Figma
 
