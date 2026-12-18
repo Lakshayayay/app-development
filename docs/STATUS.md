@@ -19,23 +19,18 @@ a preview card for every theme. Phase changes, the task selection and the
 Statistics window animate, and Reduce Motion / Reduce Transparency are
 honoured. Design details: [`DESIGN.md`](DESIGN.md).
 
-All 34 tests pass. A Release build of this state is installed in
-`/Applications` on the development Mac.
+All 35 tests pass. A Release build of this state (own menu-bar item, Liquid
+Glass popover) is installed in `/Applications` on the development Mac and is
+the everyday copy.
 
 ## Continue from here (2026-12-18)
 
-The Figma file and the README screenshots match this build.
-
-1. **Popover side.** The menu-bar label now keeps one width, but macOS still
-   sometimes lines up the popover's other edge with the icon (seen once for
-   about 10 seconds: about 319 pt further left). Cause unknown. Controlling it
-   means replacing `MenuBarExtra` with our own status item and popover; not
-   decided.
-2. **Measure the cost** with the timer running and every window closed. The
-   2026-12-16 build read about 3.4% of a core with Settings open.
-3. **Real popover cost:** it read 6-31% of a core while open and in use.
-   Compare one display against two.
-4. **Check by eye:** glass over the real wallpaper, Reduce Motion and Reduce
+1. **Daily use:** collect feedback on the popover (speed and bounce are the two
+   presets `popoverOpen` / `popoverClose` in `DesignSystem/Motion.swift`).
+2. **CPU while in use** is the one number worth a look: about 27% of a core
+   while clicking around the open popover, against 2% open and left alone and
+   0% closed. Profile with `xctrace` before changing anything.
+3. **Check by eye:** Reduce Motion (the popover should only fade) and Reduce
    Transparency.
 
 ## Product principles (non-negotiable)
@@ -109,8 +104,8 @@ If the answer isn't obviously yes, simplify.
 
 ## Built and working
 
-- Menu-bar app (`MenuBarExtra`), no stray window at launch, live clock label
-  of one fixed width: icon and time, a cup for breaks, dimmed while idle,
+- Menu-bar app with its own status item and popover (centred under the icon),
+  no stray window at launch, live clock label of one fixed width: icon and time, a cup for breaks, dimmed while idle,
   waiting or paused, icon only when the timer is hidden.
 - Right-click the menu-bar clock for a native context menu: pause/resume,
   stop or skip, complete the running task, quit.
@@ -183,20 +178,15 @@ If the answer isn't obviously yes, simplify.
   incidentally with recent UI work.
 - **Swift 6 strict concurrency.** Project still builds under `SWIFT_VERSION
   5.0`; migration not started.
-- **UI test automation.** The core flows aren't automated, and no
-  GUI-automation path exists yet for driving the `MenuBarExtra` popover
-  from a script (confirmed repeatedly: a status-item click is scriptable
-  via AppleScript/System Events, but the popover it opens exposes no AX
-  window to click inside). The empty `flowmodoroUITests` target was
-  removed rather than left as unused boilerplate; a real UI-test target
-  can be added back once that automation path exists.
+- **UI test automation.** The core flows aren't automated. A `-demoData` build
+  can open the popover with `-perf open`, but nothing drives the controls
+  inside it. The empty `flowmodoroUITests` target was removed rather than left
+  as unused boilerplate.
 
 ## Outstanding work
 
-- **S2–S4 perf click-through.** S1 (idle, closed) measures 0.1% CPU / 0.0
-  wakeups. S2–S4 (timer running, popover open, real menu bar) still need a manual
-  click-through — see Performance in `ARCHITECTURE.md` for the method and why
-  it can't be scripted.
+- **Statistics hover sweep (S4)** still needs measuring by hand — see
+  Performance in `ARCHITECTURE.md`.
 
 ## Where the deeper detail lives
 

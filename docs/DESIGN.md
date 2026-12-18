@@ -53,7 +53,8 @@ content, and glass is never stacked on glass.
 | Frosted (default) | 0.35 | 0.55 | thin |
 | Solid | 1.00 | 1.00 | none |
 
-- The popover is already system glass; the app only tints it.
+- The popover draws its own Liquid Glass (corner radius 30: the 12 pt card
+  corners plus 18 pt of padding); the app tints it.
 - History, Statistics and Settings keep their blur when unfocused
   (`materialActiveAppearance(.active)`); by default macOS turns it flat grey.
 - Reduce Transparency always behaves as Solid.
@@ -62,25 +63,29 @@ content, and glass is never stacked on glass.
 
 ## Motion
 
-Three springs, none of them bouncy (`DesignSystem/Motion.swift`):
+Springs in `DesignSystem/Motion.swift`; only the popover opening bounces:
 
 | Name | Length | Used for |
 |---|---|---|
 | `snap` | 0.22 s | Selection, button swaps, checkmarks, the + turning |
 | `phase` | 0.35 s | Timer phase changes, theme and glass changes, cards arriving |
 | `expandCollapse` | 0.34 s | Every dropdown in the popover |
+| `popoverOpen` | 0.42 s, small bounce | The popover growing out of the menu-bar item |
+| `popoverClose` | 0.26 s | The popover going back into it |
 
 - The ring steps once a second and springs only when the phase changes. A step
   is under half a point, so it isn't animated.
 - No endless loops; an idle app does no animation work.
 - Reduce Motion turns movement off.
-- macOS opens and closes the menu-bar window itself. The app adds nothing.
+- Opening, a glass pill under the menu-bar item grows into the popover and the
+  content fades in as it is uncovered; closing runs the same way back. With
+  Reduce Motion the popover only fades.
 - The popover is the same size through focus, break ready and break.
 
 ## Menu-bar label
 
-An icon and a time, drawn as one image of fixed width, so the popover always
-opens in the same place. A cup means break; a dimmed time means waiting or
+An icon and a time, drawn as one image of fixed width. The popover is centred
+under it, so a changing width would move the popover. A cup means break; a dimmed time means waiting or
 paused. Hiding the timer leaves only the icon.
 
 ## Where the app differs from Figma

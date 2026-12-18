@@ -7,7 +7,7 @@ reading). For product-level status and principles, see `STATUS.md` in this
 same folder.
 
 ```text
-SwiftUI MenuBarExtra / windows
+Status item + popover / SwiftUI windows
               ↓ commands
 AppStore (main-actor application state)
        ↙              ↓               ↘
@@ -18,7 +18,7 @@ TimerEngine      SwiftData        system services
        pure local derivation
 ```
 
-The app's primary surface is a `MenuBarExtra` popover; History, Statistics
+The app's primary surface is a popover under our own menu-bar item; History, Statistics
 and Settings are separate `Window` scenes opened from it. `AppStore` uses the `@Observable` macro to own durable
 model access and translate user actions into domain operations. `TimerEngine`
 (also `@Observable`) owns all timer transitions and never depends on a view.
@@ -50,11 +50,11 @@ Everything lives in `flowmodoro/flowmodoro/`. The Xcode project uses
 folder-synced groups, so a new file needs no project-file edit.
 
 ```text
-flowmodoroApp.swift   scenes: menu-bar popover + History, Statistics, Settings
+flowmodoroApp.swift   app delegate + History, Statistics, Settings scenes
 Core/                 store, timer engine, models, statistics, backup, services
 DesignSystem/         theme palettes and scene styling, motion, card, artwork
 Features/
-  MenuBar/            status label and right-click menu
+  MenuBar/            status item, popover panel, label and right-click menu
   Popover/            header and task list, timer ring, Pomodoro plan card
   History/
   Statistics/         screen, heatmap, charts
@@ -196,7 +196,7 @@ XCTest: a test run never opens the real database or resumes the real timer.
 
 ### Checking the UI
 
-The menu-bar popover can't be opened from a script. Debug builds have a
+Debug builds have a
 preview mode (`Debug/PreviewMode.swift`) that opens the popover content and
 the three windows as ordinary windows, saves a picture of each and quits. It
 needs no Screen Recording permission.
@@ -219,6 +219,10 @@ wallpaper behind each window and judge the glass. The pictures land in
 `~/Library/Containers/lakshayorg.flowmodoro.preview/Data/tmp/preview/`. A
 window that loses focus mid-capture draws its buttons grey: retake it.
 
+To open the real popover without clicking, a `-demoData` run also takes
+`-perf open` (starts a focus timer and shows the popover) or `-perf closed`
+(timer only). A click anywhere else closes the popover, as usual.
+
 ## Performance
 
 A Debug-only `-demoData` launch flag (`Core/DemoData.swift`) runs the app on
@@ -231,20 +235,21 @@ Method: `open -n Flowmodora.app --args -demoData`, then `top -l 61 -s 1
 instance of the app runs at a time — hotkeys and the status item collide
 otherwise.
 
-| Scenario | Metric | Before | After |
-|---|---|---|---|
-| S1 idle, closed | CPU % / idle wakeups/s | 0.1% / 0.0 | 0.1% / 0.0 |
-| S2 running, closed | CPU % / idle wakeups/s | not measured¹ | not measured¹ |
-| S3 running, open | CPU % / idle wakeups/s | not measured¹ | not measured¹ |
-| S4 stats hover sweep | body updates (Heatmap/Progress) / hitches | not measured¹ | not measured¹ |
+| Scenario | Metric | Value |
+|---|---|---|
+| S1 idle, closed | CPU % / idle wakeups/s | 0.1% / 0.0 |
+| S2 running, closed | CPU % | 1.7% |
+| S3 running, open, no pointer | CPU % | 2.3% |
+| S3b open and being used | CPU % median / peak | 27% / 59% |
+| Installed Release build at rest | CPU % / memory / wakeups/s | 0.0% / 20 MB / 0 |
+| S4 stats hover sweep | body updates (Heatmap/Progress) / hitches | not measured¹ |
 
-¹ S2–S4 need a real click through the menu-bar popover (Start a timer, open
-Statistics, sweep the pointer over a chart) — this is a `MenuBarExtra`
-popover, not a normal window, and isn't reliably reachable through
-AppleScript/System Events (a status-item click is scriptable, but the
-popover it opens exposes no AX window — `windows` returns 0 right after the
-click). These numbers still need to be gathered by hand: start a timer, run
-S2/S3, then open Statistics and sweep the pointer for S4.
+S2 and S3 were measured 2026-12-18 on the own-panel popover: Debug build with
+`SWIFT_OPTIMIZATION_LEVEL=-O`, `-demoData YES -perf closed|open`, 30 samples,
+two displays attached. S3b is from 48 s of real clicking and typing on the
+same build (1 s samples); the installed figure is a 30 s sample after launch.
+
+¹ S4 needs a pointer moving over the charts by hand.
 
 ### Cost by version
 
@@ -264,20 +269,45 @@ window, since a script can't open the menu-bar one.
 The glass blur is drawn by macOS (WindowServer), whose readings were too noisy
 from other activity to attribute to this app.
 
-The real menu-bar popover costs more than this stand-in window: see "Continue
-from here" in [`STATUS.md`](STATUS.md).
+The old `MenuBarExtra` popover read 6-31% of a core in use, which the stand-in
+window did not show. It was not measured again under the conditions above.
 
 ## Decisions log
 
 Append a new entry here whenever a non-obvious technical call is made.
 
-### MenuBarExtra with separate Window scenes
-- Decision: a `MenuBarExtra` (`.menuBarExtraStyle(.window)`) popover, plus
-  `Window` scenes for History, Statistics and Settings.
-- Reason: a native menu-bar app with no hand-managed popover. `MenuBarExtra`
-  must be the first scene, or SwiftUI opens a stray window at launch.
-- Alternative: a manual AppKit `NSStatusItem` + `NSPopover`.
-- Source: Apple `MenuBarExtra`/`MenuBarExtraStyle` docs, Xcode 26 SDK.
+### Our own status item and popover, not MenuBarExtra
+- Decision: `StatusItemController` owns an `NSStatusItem` and a borderless,
+  non-activating `NSPanel` hosting `PopoverView`; History, Statistics and
+  Settings stay `Window` scenes. The popover is centred under the item and
+  moved only as far as needed to stay 8 pt inside the screen, 6 pt below the
+  menu bar.
+- Reason: `MenuBarExtra` places its window itself and has no setting for it.
+  When the 396 pt popover didn't fit to the right of the item, macOS lined up
+  the other edge and the popover jumped about 319 pt.
+- The panel is as tall as the screen and clear below the content, so SwiftUI
+  animates the popover's height (glass included) without resizing a window.
+  It has no window shadow: the glass draws its own edge.
+- Opening and closing: the content stays put while one glass shape, and the
+  mask over the content, grow from a pill under the item. `glassEffectID`
+  morphing was tried first and showed the content at full size at once.
+- The content only fades while the glass grows. Scaling it too cached a new
+  set of glyph bitmaps at every size in between: memory rose about 1 MB per
+  open (53 to 97 MB over 40 opens, flat at 40 MB without it).
+- The item opens on mouse down, like the system's menu-bar items. From press
+  to the first frame: about 40 ms, about 210 ms for the first open after
+  launch.
+- The hosting view is a subview of a plain `NSView`, never the panel's content
+  view. As the content view, SwiftUI resizes the window to follow animations
+  from inside layout and AppKit throws (`updateAnimatedWindowSize`);
+  `sizingOptions = []` doesn't stop it.
+- The SwiftUI view is built on each open and released after closing, so nothing
+  in it runs while closed. A new-task field or the Completed section starts
+  closed each time.
+- Consequences: an `AppDelegate` creates the item after launch, and returns
+  false from `applicationShouldTerminateAfterLastWindowClosed`, or closing
+  History would quit the app. `openWindow` still works from the hosted view.
+- Source: Apple `MenuBarExtraStyle`, `NSStatusItem` and `NSPanel` docs.
 
 ### SwiftData as local authority
 - Decision: `ModelContainer` + explicit `@Model` types for tasks, sessions,
@@ -334,8 +364,8 @@ Append a new entry here whenever a non-obvious technical call is made.
 - Consequence: backups now carry `deletedAt` (Optional, so older files
   decode) so titles still resolve after a restore. No UI to undelete.
 - The confirmation is an inline strip under the row, not a
-  `.confirmationDialog`: a dialog is its own window, and a `MenuBarExtra`
-  window closes as soon as another window takes focus, so the popover
+  `.confirmationDialog`: a dialog is its own window, and the popover
+  panel closes as soon as another window takes focus, so the popover
   vanished behind it. Anything modal shown from the popover has the same
   problem.
 
@@ -436,17 +466,18 @@ Append a new entry here whenever a non-obvious technical call is made.
   own pending notification, and resuming scheduled a second one — both
   eventually fired.
 
-### Status-item monitor via a local NSEvent monitor
-- Decision: `StatusItemContextMenu` monitors both mouse-down events: a left
-  click is passed through to open the popover, while a right click pops a
-  plain `NSMenu` built fresh from current state. Either click acknowledges a
-  currently ringing break alarm.
-- Reason: `MenuBarExtra` has no secondary-click API; this keeps the
-  existing SwiftUI popover instead of a manually managed
-  `NSStatusItem`/`NSPopover` that would also have to reproduce `openWindow`.
-- Trade-off: `NSMenuItem` target/action needs an `NSObject` target, so the
-  menu-building code lives in a small `NSObject` subclass with a
-  closure-to-selector bridge (`CocoaAction`).
+### Status-item clicks
+- Decision: the item's button reports both mouse-ups: a left click toggles the
+  popover, a right or control click pops a plain `NSMenu` built from current
+  state. Either click acknowledges a ringing break alarm.
+- Closing: a click in another app, the panel losing key focus, Escape, or a
+  second click on the item. An alert (a sheet on the panel) keeps it open.
+- macOS 27 draws the whole menu bar itself, so a click on our own item also
+  reaches the global "clicked elsewhere" monitor, about 40 ms before the
+  button's action. That action skips toggling when the popover was dismissed
+  under 0.3 s ago, once; without this the second click reopened the popover.
+- Trade-off: `NSMenuItem` target/action needs an `NSObject` target, hence the
+  small closure-to-selector bridge (`CocoaAction`).
 
 ### Streak and heatmap derived from cached daily totals
 - Decision: `AppStore.reload()` computes `sessionValues`, `taskTitles`,
@@ -539,12 +570,10 @@ Append a new entry here whenever a non-obvious technical call is made.
 ### Menu-bar label is one fixed-width template image
 - Decision: `MenuBarLabel` draws icon and time into an `NSImage`
   (`isTemplate`), with the same width in every state.
-- Reason: macOS places the popover from the item's width at the click, and the
-  menu bar ignores SwiftUI modifiers such as `.frame` and `.opacity`.
+- Reason: the item stays put as the time changes, and the popover is centred
+  from its width.
 - Limit: past an hour the time slot grows once to fit `h:mm:ss`, and hiding
   the timer narrows the item to the icon.
-  A fixed width does not control which edge of the item macOS lines the popover
-  up with; see "Continue from here" in [`STATUS.md`](STATUS.md).
 
 ### One accent color per theme
 - Decision: `FlowThemePalette.accent` is used for every phase, the charts and

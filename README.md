@@ -141,7 +141,7 @@ Flowmodora is a native macOS app, built with a deliberately small,
 about six months later.
 
 ```
-SwiftUI MenuBarExtra / windows
+Status item + popover / SwiftUI windows
               ↓ user actions
 AppStore (@Observable, main-actor app state)
        ↙              ↓                ↘
@@ -153,12 +153,9 @@ TimerEngine      SwiftData          system services
 ```
 
 **Platform & UI**
-- 100% **SwiftUI**, using the newest `MenuBarExtra(.window)` API to get a
-  fully native, glass-material popover instead of a hand-rolled
-  `NSStatusItem` + `NSPopover` — while still dropping into raw **AppKit**
-  where SwiftUI doesn't reach yet (a local `NSEvent` monitor powers the
-  right-click context menu on the status item, since `MenuBarExtra` has no
-  secondary-click API of its own).
+- **SwiftUI** views, hosted by a small amount of **AppKit** for the menu bar:
+  an `NSStatusItem` and a glass panel, so the popover always opens centred
+  under the icon and a right click shows a native menu.
 - **Swift Charts** renders the statistics graphs.
 - **Liquid Glass** (`.glassEffect`) on the controls, with identity-preserving
   transitions so buttons *morph* between states (play → pause → stop) instead
@@ -224,6 +221,6 @@ The September 17 sketches are kept as history, not deleted:
 
 Not built yet: a widget,
 a dedicated accessibility pass, Swift 6 strict concurrency migration, and real
-UI-test automation for the `MenuBarExtra`; [STATUS.md](docs/STATUS.md) has the
+UI-test automation for the menu-bar popover; [STATUS.md](docs/STATUS.md) has the
 current boundaries. This repository has no license file yet; choose one before
 distributing source or binaries.

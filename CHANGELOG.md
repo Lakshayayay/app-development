@@ -6,6 +6,8 @@ All notable changes to Flowmodora are documented here.
 
 ### Added
 
+- The popover grows out of the menu-bar icon with Liquid Glass and goes back
+  into it.
 - Ocean, Forest and Rose themes beside Purple, Coffee and Graphite.
 - Clear / Frosted / Solid glass, with windows that show the desktop through.
 - Theme preview cards in Settings and a Theme submenu in the popover.
@@ -26,7 +28,8 @@ All notable changes to Flowmodora are documented here.
 
 ### Fixed
 
-- The popover opened in different places as the menu-bar label changed width.
+- The popover opened in different places: it now uses its own menu-bar item
+  and opens centred under the icon, instead of `MenuBarExtra`.
 - The timer ring redrew the popover non-stop, even after closing it (about 15%
   of a CPU core in a test window, 2% after the fix).
 - History, Statistics and Settings turned flat grey when unfocused.
