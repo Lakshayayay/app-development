@@ -166,9 +166,13 @@ final class StatusItemController: NSObject, NSWindowDelegate {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
         panel.isOpaque = false
         panel.backgroundColor = .clear
-        // The glass draws its own edge and shadow, and animates itself in.
+        // PopoverContainer draws the edge and animates itself in.
         panel.hasShadow = false
         panel.animationBehavior = .none
+        // SwiftUI sets this only when its view is the content view (see
+        // makeContent). Without it, SwiftUI rebuilds the Tab order in the middle
+        // of layout, and pressing Stop froze the app there.
+        panel.autorecalculatesKeyViewLoop = true
         panel.delegate = self
         panel.onEscape = { [weak self] in self?.close() }
         return panel
@@ -193,16 +197,82 @@ final class StatusItemController: NSObject, NSWindowDelegate {
     }
 
     #if DEBUG
-    /// `-demoData YES -perf closed|open`: a running focus timer, with the
-    /// popover open or not, so CPU can be measured without clicking.
+    /// `-demoData YES -perf closed|open|stop`: a running focus timer, with the
+    /// popover open or not, so CPU can be measured without clicking. `stop`
+    /// goes through every timer phase in the open popover instead.
     private func startPerfScenario() {
         guard DemoData.isActive, let scenario = UserDefaults.standard.string(forKey: "perf") else { return }
+        if scenario == "stop" {
+            Task { await runStopScenario() }
+            return
+        }
         store.timer.startFocus(taskID: store.settings.selectedTaskID, mode: .flowmodoro)
         guard scenario == "open" else { return }
         Task {
             try? await Task.sleep(for: .seconds(1))
             togglePopover()
         }
+    }
+
+    /// Prints a line after each step and quits after `-rounds` rounds. A frozen
+    /// main thread prints nothing more, so a missing "done" is the failure.
+    private func runStopScenario() async {
+        let timer = store.timer
+        let task = store.settings.selectedTaskID
+        func step(_ name: String, _ change: () -> Void) async {
+            if !isShown { togglePopover() }
+            change()
+            // Tab at once, during the animation and after it: macOS rebuilds
+            // the Tab order on the press.
+            for wait in [0, 50, 150, 300] {
+                try? await Task.sleep(for: .milliseconds(wait))
+                pressTab()
+            }
+            fputs("\(name): \(timer.phase)\n", stderr)
+        }
+        timer.reset()
+        try? await Task.sleep(for: .seconds(1))
+        for round in 1...max(1, UserDefaults.standard.integer(forKey: "rounds")) {
+            fputs("round \(round)\n", stderr)
+            let earlier = Date.now.addingTimeInterval(-61 * 60)
+            await step("start") { timer.startFocus(taskID: task, mode: .flowmodoro, now: earlier) }
+            await step("stop") { timer.stop() }
+            await step("start break") { timer.startSuggestedBreak() }
+            await step("skip break") { timer.skip() }
+            await step("start") { timer.startFocus(taskID: task, mode: .flowmodoro, now: earlier) }
+            await step("pause") { timer.pause() }
+            await step("stop paused") { timer.stop() }
+            await step("dismiss") { timer.reset() }
+            store.settings.flowAutoStartBreak = true
+            await step("start") { timer.startFocus(taskID: task, mode: .flowmodoro, now: earlier) }
+            await step("stop into break") { timer.stop() }
+            await step("skip break") { timer.skip() }
+            store.settings.flowAutoStartBreak = false
+            await step("start pomodoro") { timer.startFocus(taskID: task, mode: .pomodoro) }
+            await step("stop pomodoro") { timer.stop() }
+            store.settings.showPauseButton = false
+            await step("start, no pause button") { timer.startFocus(taskID: task, mode: .flowmodoro, now: earlier) }
+            await step("stop, no pause button") { timer.stop() }
+            await step("dismiss") { timer.reset() }
+            store.settings.showPauseButton = true
+            let extra = store.createTask(title: "Extra")
+            await step("task added") {}
+            if let extra {
+                await step("task completed") { withAnimation(.snap) { store.toggleTask(extra) } }
+                await step("task deleted") { withExpandCollapse { store.deleteTask(extra) } }
+            }
+            store.settings.selectedTaskID = task
+        }
+        fputs("done\n", stderr)
+        NSApp.terminate(nil)
+    }
+
+    private func pressTab() {
+        guard let panel, let tab = NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+            windowNumber: panel.windowNumber, context: nil, characters: "\t", charactersIgnoringModifiers: "\t", isARepeat: false, keyCode: 48
+        ) else { return }
+        panel.sendEvent(tab)
     }
     #endif
 
@@ -317,6 +387,7 @@ private struct PopoverContainer: View {
     let store: AppStore
     let presentation: PopoverPresentation
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         // The 12 pt card corners plus the 18 pt padding around them.
@@ -341,8 +412,19 @@ private struct PopoverContainer: View {
                 Color.clear
                     .frame(width: width, height: height)
                     .glassEffect(.regular, in: shape)
+                    // Cuts off the glass's shadow: the panel is no wider than
+                    // the popover, so it ended in a straight-edged box. The
+                    // glass's outline goes with it; the overlay draws ours.
+                    .clipShape(shape)
                     .offset(x: shift)
                     .opacity(isOpen ? 1 : 0)
+            }
+            .overlay(alignment: .top) {
+                shape.strokeBorder(FlowThemePalette(store.theme, dark: colorScheme == .dark).border)
+                    .frame(width: width, height: height)
+                    .offset(x: shift)
+                    .opacity(isOpen ? 1 : 0)
+                    .allowsHitTesting(false)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .ignoresSafeArea()

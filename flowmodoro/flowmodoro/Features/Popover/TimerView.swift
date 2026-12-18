@@ -193,8 +193,7 @@ struct TimerView: View {
         }
     }
 
-    private struct ControlButton: Identifiable {
-        let id: String
+    private struct ControlButton {
         let asset: String
         let label: LocalizedStringKey
         var isProminent = false
@@ -205,7 +204,7 @@ struct TimerView: View {
     private var controls: some View {
         GlassEffectContainer(spacing: 20) {
             HStack(spacing: 20) {
-                ForEach(activeButtons) { button in
+                ForEach(Array(activeButtons.enumerated()), id: \.offset) { slot, button in
                     let fill = button.isProminent ? theme.accent : theme.tile
                     Button(action: button.action) {
                         Image(button.asset)
@@ -220,7 +219,7 @@ struct TimerView: View {
                         reduceTransparency ? .identity : .regular.tint(button.isProminent ? theme.accent : nil).interactive(),
                         in: .circle
                     )
-                    .glassEffectID(button.id, in: glassNamespace)
+                    .glassEffectID(slot, in: glassNamespace)
                     .disabled(button.isDisabled)
                     .help(Text(button.label))
                     .accessibilityLabel(Text(button.label))
@@ -230,45 +229,46 @@ struct TimerView: View {
         .animation(reduceMotion ? nil : .snap, value: store.timer.phase)
     }
 
-    /// One stable identity per role (primary/stop/skip/dismiss) across every
-    /// phase, so GlassEffectContainer morphs a button into its next state
-    /// instead of cross-fading a removed view and a new one.
+    /// Identified by position, so a button morphs into its next state and a
+    /// phase change only ever adds or only removes buttons. Doing both in one
+    /// animation gives SwiftUI a Tab order without an end, and the app freezes
+    /// (see docs/ARCHITECTURE.md).
     private var activeButtons: [ControlButton] {
         switch store.timer.phase {
         case .idle:
             let hasTask = store.settings.selectedTaskID != nil
-            return [ControlButton(id: "primary", asset: "TimerIconPlay", label: "Start focus", isProminent: hasTask, isDisabled: !hasTask) {
+            return [ControlButton(asset: "TimerIconPlay", label: "Start focus", isProminent: hasTask, isDisabled: !hasTask) {
                 store.timer.startFocus(taskID: store.settings.selectedTaskID, mode: store.settings.selectedMode)
             }]
         case .focus:
             var buttons: [ControlButton] = []
             if store.settings.showPauseButton {
-                buttons.append(ControlButton(id: "primary", asset: "TimerIconPause", label: "Pause focus") { store.timer.pause() })
+                buttons.append(ControlButton(asset: "TimerIconPause", label: "Pause focus") { store.timer.pause() })
             }
-            buttons.append(ControlButton(id: "stop", asset: "TimerIconStop", label: "Stop focus", isProminent: true) { store.timer.stop() })
+            buttons.append(ControlButton(asset: "TimerIconStop", label: "Stop focus", isProminent: true) { store.timer.stop() })
             if store.timer.mode == .pomodoro {
-                buttons.append(ControlButton(id: "skip", asset: "TimerIconSkip", label: "Skip focus") { store.timer.skip() })
+                buttons.append(ControlButton(asset: "TimerIconSkip", label: "Skip focus") { store.timer.skip() })
             }
             return buttons
         case .pausedFocus:
             return [
-                ControlButton(id: "primary", asset: "TimerIconPlay", label: "Resume focus", isProminent: true) { store.timer.resume() },
-                ControlButton(id: "stop", asset: "TimerIconStop", label: "Stop focus") { store.timer.stop() },
+                ControlButton(asset: "TimerIconPlay", label: "Resume focus", isProminent: true) { store.timer.resume() },
+                ControlButton(asset: "TimerIconStop", label: "Stop focus") { store.timer.stop() },
             ]
         case .breakTimer:
             return [
-                ControlButton(id: "primary", asset: "TimerIconPause", label: "Pause break") { store.timer.pause() },
-                ControlButton(id: "skip", asset: "TimerIconSkip", label: "Skip break", isProminent: true) { store.timer.skip() },
+                ControlButton(asset: "TimerIconPause", label: "Pause break") { store.timer.pause() },
+                ControlButton(asset: "TimerIconSkip", label: "Skip break", isProminent: true) { store.timer.skip() },
             ]
         case .pausedBreak:
             return [
-                ControlButton(id: "primary", asset: "TimerIconPlay", label: "Resume break", isProminent: true) { store.timer.resume() },
-                ControlButton(id: "skip", asset: "TimerIconSkip", label: "Skip break") { store.timer.skip() },
+                ControlButton(asset: "TimerIconPlay", label: "Resume break", isProminent: true) { store.timer.resume() },
+                ControlButton(asset: "TimerIconSkip", label: "Skip break") { store.timer.skip() },
             ]
         case .suggestedBreak:
             return [
-                ControlButton(id: "primary", asset: "TimerIconCup", label: "Start break", isProminent: true) { store.timer.startSuggestedBreak() },
-                ControlButton(id: "skip", asset: "TimerIconClose", label: "Dismiss suggested break") { store.timer.reset() },
+                ControlButton(asset: "TimerIconCup", label: "Start break", isProminent: true) { store.timer.startSuggestedBreak() },
+                ControlButton(asset: "TimerIconClose", label: "Dismiss suggested break") { store.timer.reset() },
             ]
         }
     }
