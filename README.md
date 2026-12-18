@@ -18,6 +18,8 @@ one thing at a time — and actually see where your hours go.
 
 ## Latest
 
+- **A popover that grows from the icon** — Liquid Glass, centred under the
+  menu-bar item wherever it sits.
 - **Six themes** — Purple, Coffee, Graphite, Ocean, Forest and Rose, in light
   and dark, picked from preview cards in Settings.
 - **Adjustable glass** — Clear, Frosted or Solid. Your wallpaper shows through,
@@ -222,5 +224,7 @@ The September 17 sketches are kept as history, not deleted:
 Not built yet: a widget,
 a dedicated accessibility pass, Swift 6 strict concurrency migration, and real
 UI-test automation for the menu-bar popover; [STATUS.md](docs/STATUS.md) has the
-current boundaries. This repository has no license file yet; choose one before
+current boundaries. [DEVELOPER_NOTES.md](docs/DEVELOPER_NOTES.md) lists problems,
+rules and open bugs; [IDEAS.md](docs/IDEAS.md) holds what may come later.
+This repository has no license file yet; choose one before
 distributing source or binaries.

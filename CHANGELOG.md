@@ -7,7 +7,9 @@ All notable changes to Flowmodora are documented here.
 ### Added
 
 - The popover grows out of the menu-bar icon with Liquid Glass and goes back
-  into it.
+  into it; a second click on the icon or a click elsewhere closes it.
+- Developer notes (`docs/DEVELOPER_NOTES.md`) and a list of later ideas
+  (`docs/IDEAS.md`).
 - Ocean, Forest and Rose themes beside Purple, Coffee and Graphite.
 - Clear / Frosted / Solid glass, with windows that show the desktop through.
 - Theme preview cards in Settings and a Theme submenu in the popover.
@@ -20,7 +22,7 @@ All notable changes to Flowmodora are documented here.
   the selected theme.
 - Menu-bar label is an icon and a time of one fixed width; a cup means break.
 - The popover keeps its size from focus to break: the Break Ready card and
-  illustration and the open animation are gone.
+  illustration and the old animation inside the popover are gone.
 - Popover, Statistics and History follow the Figma layouts more closely:
   bordered cards, one card per day in History, a visible dial glow.
 - Source files are grouped by screen; documentation and screenshots trimmed to

@@ -61,6 +61,18 @@ content, and glass is never stacked on glass.
 - Liquid Glass is used on the timer buttons, **+**, **⋯**, the create buttons
   and the chart readout. Cards, rows and charts are content, so they don't.
 
+## Popover
+
+| Part | Value |
+|---|---|
+| Width | 396 pt, 18 pt padding |
+| Corner radius | 30 pt (cards inside: 12 pt) |
+| Position | Centred under the menu-bar item, 6 pt below the menu bar, at least 8 pt from the screen edges |
+| Closed shape (the pill) | As wide as the menu-bar item, 24 pt tall |
+| Opening | Pill grows to full size with `popoverOpen`; content fades in over 0.22 s after 0.08 s |
+| Closing | Content fades out over 0.1 s; glass shrinks back with `popoverClose` |
+| Reduce Motion | No growing; fades in over 0.15 s |
+
 ## Motion
 
 Springs in `DesignSystem/Motion.swift`; only the popover opening bounces:

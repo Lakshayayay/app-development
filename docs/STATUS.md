@@ -25,6 +25,10 @@ the everyday copy.
 
 ## Continue from here (2026-12-18)
 
+Review sheet (problems, rules, open bugs): [`DEVELOPER_NOTES.md`](DEVELOPER_NOTES.md).
+Later features (Figma story, website, open source, accounts, group study):
+[`IDEAS.md`](IDEAS.md). Nothing in it is decided.
+
 1. **Daily use:** collect feedback on the popover (speed and bounce are the two
    presets `popoverOpen` / `popoverClose` in `DesignSystem/Motion.swift`).
 2. **CPU while in use** is the one number worth a look: about 27% of a core
@@ -189,6 +193,9 @@ If the answer isn't obviously yes, simplify.
   Performance in `ARCHITECTURE.md`.
 
 ## Where the deeper detail lives
+
+[`DEVELOPER_NOTES.md`](DEVELOPER_NOTES.md) — history, problems and fixes, rules,
+open bugs. [`IDEAS.md`](IDEAS.md) — features not yet decided.
 
 `ARCHITECTURE.md` (this same folder) — how every subsystem works, why
 specific technical calls were made (append a new decision entry there
