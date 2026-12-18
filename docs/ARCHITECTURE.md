@@ -223,6 +223,10 @@ To open the real popover without clicking, a `-demoData` run also takes
 `-perf open` (starts a focus timer and shows the popover) or `-perf closed`
 (timer only). A click anywhere else closes the popover, as usual.
 
+`-perf stop -rounds 50` takes the open popover through every timer phase,
+pressing Tab during each change, and prints `done`. If the app freezes, `done`
+never comes. Run it after changing the popover's buttons or its panel.
+
 ## Performance
 
 A Debug-only `-demoData` launch flag (`Core/DemoData.swift`) runs the app on
@@ -287,7 +291,9 @@ Append a new entry here whenever a non-obvious technical call is made.
   the other edge and the popover jumped about 319 pt.
 - The panel is as tall as the screen and clear below the content, so SwiftUI
   animates the popover's height (glass included) without resizing a window.
-  It has no window shadow: the glass draws its own edge.
+  It has no shadow: the panel is no wider than the popover, so the glass's own
+  shadow ended in a straight-edged box. The glass is clipped to its shape, and
+  a thin outline in the theme's border color replaces the glass's.
 - Opening and closing: the content stays put while one glass shape, and the
   mask over the content, grow from a pill under the item. `glassEffectID`
   morphing was tried first and showed the content at full size at once.
@@ -301,6 +307,17 @@ Append a new entry here whenever a non-obvious technical call is made.
   view. As the content view, SwiftUI resizes the window to follow animations
   from inside layout and AppKit throws (`updateAnimatedWindowSize`);
   `sizingOptions = []` doesn't stop it.
+- **Freeze on Stop (fixed 2026-12-19).** SwiftUI never finishes building the
+  Tab order (`FocusBridge.updateDefaultKeyViewLoop`) when one animation both
+  removes a button and adds another. Two things prevent it, and both are
+  needed:
+  - `autorecalculatesKeyViewLoop = true` on the panel. SwiftUI sets it only
+    when its view is the content view. Without it the Tab order is rebuilt
+    inside layout on every change, so Stop froze the app each time.
+  - The timer buttons are identified by position, so a phase change only adds
+    or only removes buttons. Without it, pressing Tab during the animation
+    still froze.
+  Check with `-perf stop` ("Checking the UI") after touching either.
 - The SwiftUI view is built on each open and released after closing, so nothing
   in it runs while closed. A new-task field or the Completed section starts
   closed each time.

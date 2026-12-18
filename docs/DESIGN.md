@@ -67,6 +67,7 @@ content, and glass is never stacked on glass.
 |---|---|
 | Width | 396 pt, 18 pt padding |
 | Corner radius | 30 pt (cards inside: 12 pt) |
+| Edge | 1 pt outline in the theme's `border` color, no shadow |
 | Position | Centred under the menu-bar item, 6 pt below the menu bar, at least 8 pt from the screen edges |
 | Closed shape (the pill) | As wide as the menu-bar item, 24 pt tall |
 | Opening | Pill grows to full size with `popoverOpen`; content fades in over 0.22 s after 0.08 s |

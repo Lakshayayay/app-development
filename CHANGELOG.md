@@ -30,6 +30,10 @@ All notable changes to Flowmodora are documented here.
 
 ### Fixed
 
+- Pressing Stop in the popover froze the app, so "Break ready" never showed.
+  The session itself was saved.
+- A square grey shadow showed around the popover's curved edge on light
+  backgrounds. It has no shadow now, only a thin outline in the theme's color.
 - The popover opened in different places: it now uses its own menu-bar item
   and opens centred under the icon, instead of `MenuBarExtra`.
 - The timer ring redrew the popover non-stop, even after closing it (about 15%

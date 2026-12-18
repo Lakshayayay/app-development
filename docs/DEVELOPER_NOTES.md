@@ -42,6 +42,8 @@ Measurements and timings for Figma: [`DESIGN.md`](DESIGN.md), "Popover".
 | App crashed while the popover animated | SwiftUI resized the window from inside layout | The SwiftUI view sits inside a plain `NSView` |
 | Content appeared at full size at once | Apple's `glassEffectID` morph didn't work in our panel | One glass shape and a mask that grow |
 | Content unrolled from a corner | The content's frame was being resized | The content stays put; only glass and mask grow |
+| App froze when Stop was pressed | SwiftUI got stuck building the Tab order when one button left as another arrived | The panel rebuilds the Tab order later, and buttons keep their identity by position |
+| Square shadow around the curved popover | The panel is as wide as the popover, so the glass's shadow was cut off | No shadow, only a thin outline |
 | Memory rose about 1 MB per open | Scaling text stored new letter images at every size | The content only fades |
 | Second click didn't close | macOS draws the menu bar, so the click arrived twice | Ignore the duplicate, once |
 | A fast third click did nothing | The "ignore" window stayed active | It is used up by the first click |
@@ -72,6 +74,8 @@ Measurements and timings for Figma: [`DESIGN.md`](DESIGN.md), "Popover".
 15. Don't animate between timer ticks (CPU).
 16. Don't hand-edit `project.pbxproj`.
 17. Measure first, and write the number down.
+18. Never remove one timer button and add another in the same change (freeze);
+    run `-perf stop` after touching them.
 
 ## Decisions to review
 
@@ -81,7 +85,7 @@ Measurements and timings for Figma: [`DESIGN.md`](DESIGN.md), "Popover".
 | Popover is built fresh on each open | Nothing in it runs while closed | Open sections and a half-typed task are forgotten |
 | Opens on mouse down | Feels instant, like system items | — |
 | Small bounce on opening only | Liquid feel, calm elsewhere | One exception to "no bounce" |
-| No window shadow | The glass draws its own edge | Flatter than system popovers |
+| No shadow, only a thin outline | The panel is as wide as the popover, so a shadow gets cut off | Flatter than system popovers |
 | Local only, with JSON backups | Private and simple | No sync between Macs |
 | Built on this Mac and copied to Applications | Free | Others can't install it cleanly yet |
 

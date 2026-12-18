@@ -23,7 +23,10 @@ All 35 tests pass. A Release build of this state (own menu-bar item, Liquid
 Glass popover) is installed in `/Applications` on the development Mac and is
 the everyday copy.
 
-## Continue from here (2026-12-18)
+## Continue from here (2026-12-19)
+
+The freeze when pressing Stop and the square shadow around the popover are
+fixed (see `ARCHITECTURE.md`, "Our own status item and popover").
 
 Review sheet (problems, rules, open bugs): [`DEVELOPER_NOTES.md`](DEVELOPER_NOTES.md).
 Later features (Figma story, website, open source, accounts, group study):
