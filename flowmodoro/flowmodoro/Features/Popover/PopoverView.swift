@@ -2,6 +2,8 @@ import AppKit
 import SwiftUI
 
 struct PopoverView: View {
+    static let width: CGFloat = 396
+
     @Environment(\.flowTheme) private var theme
     @Environment(AppStore.self) private var store
     @Environment(\.openWindow) private var openWindow
@@ -38,7 +40,7 @@ struct PopoverView: View {
         }
         .padding(18)
         .animation(reduceMotion ? nil : .phase, value: store.timer.phase)
-        .frame(width: 396)
+        .frame(width: Self.width)
         .fixedSize(horizontal: false, vertical: true)
         .alert("Flowmodora", isPresented: Binding(get: { store.alertMessage != nil }, set: { if !$0 { store.alertMessage = nil } })) {
             Button("OK") { store.alertMessage = nil }

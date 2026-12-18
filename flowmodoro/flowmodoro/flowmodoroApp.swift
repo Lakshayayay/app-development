@@ -1,3 +1,4 @@
+import AppKit
 import SwiftData
 import SwiftUI
 
@@ -5,6 +6,7 @@ import SwiftUI
 struct FlowmodoraApp: App {
     private let modelContainer: ModelContainer
     @State private var store: AppStore
+    @NSApplicationDelegateAdaptor private var delegate: AppDelegate
 
     init() {
         #if DEBUG
@@ -19,6 +21,7 @@ struct FlowmodoraApp: App {
         let applicationStore = AppStore(modelContainer: container, defaults: Self.makeDefaults())
         modelContainer = container
         _store = State(wrappedValue: applicationStore)
+        delegate.store = applicationStore
     }
 
     /// Demo data gets its own defaults, so a `-demoData` run never touches
@@ -38,17 +41,6 @@ struct FlowmodoraApp: App {
     }
 
     var body: some Scene {
-        // MenuBarExtra must be the first scene: with LSUIElement = true, SwiftUI
-        // materializes whichever scene is declared first at launch. A WindowGroup
-        // declared first opens an uninvited window on an app that must stay
-        // menu-bar-only.
-        MenuBarExtra {
-            PopoverView().flowScene(store, isPopover: true)
-        } label: {
-            MenuBarLabel().environment(store)
-        }
-        .menuBarExtraStyle(.window)
-
         Window("History", id: "history") {
             HistoryView().flowScene(store)
         }
@@ -77,4 +69,18 @@ struct FlowmodoraApp: App {
         .defaultLaunchBehavior(PreviewMode.isActive ? .presented : .suppressed)
         #endif
     }
+}
+
+/// Owns the menu-bar item, which has to be created after launch.
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    var store: AppStore?
+    private var statusItem: StatusItemController?
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        guard let store, !PreviewMode.isActive else { return }
+        statusItem = StatusItemController(store: store)
+    }
+
+    /// The app lives in the menu bar: closing its last window must not quit it.
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 }

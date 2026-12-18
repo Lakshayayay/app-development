@@ -1,39 +1,23 @@
 import AppKit
-import SwiftUI
 
-struct MenuBarLabel: View {
-    @Environment(AppStore.self) private var store
-    @AppStorage("hideMenuBarTimer") private var hideTimer = false
-
-    var body: some View {
-        // One image, because the menu bar ignores SwiftUI modifiers such as
-        // .frame and .opacity, and macOS places the popover from the item's
-        // width: it has to be the same in every state.
-        //
-        // Deliberately NOT a TimelineView here: using one as the root/label
-        // view of a MenuBarExtra hangs NSStatusItem's AutoLayout pass
-        // indefinitely (confirmed via a stack sample). TimerEngine's shared
-        // clock drives the redraw instead.
-        Image(nsImage: Self.image(content, description: description))
-    }
-
-    private var content: MenuBarLabelContent {
-        let idle = store.timer.phase == .idle
-        return Self.content(
-            phase: store.timer.phase,
+/// What the menu-bar item shows. One image, because macOS places the popover
+/// from the item's width: it has to be the same in every state.
+enum MenuBarLabel {
+    /// The content for the current state, and what VoiceOver reads.
+    @MainActor static func label(store: AppStore, hidden: Bool) -> (content: MenuBarLabelContent, description: String) {
+        let phase = store.timer.phase
+        let idle = phase == .idle
+        let content = content(
+            phase: phase,
             // timer.mode is stale while idle, right after switching the picker.
             mode: idle ? store.settings.selectedMode : store.timer.mode,
-            hidden: hideTimer,
+            hidden: hidden,
             remaining: idle ? store.settings.pomodoroWorkDuration
-                : store.timer.phase == .suggestedBreak ? store.timer.snapshot.suggestedBreak ?? 0
+                : phase == .suggestedBreak ? store.timer.snapshot.suggestedBreak ?? 0
                 : store.timer.countdownRemaining(at: store.timer.now),
             elapsed: store.timer.focusDuration(at: store.timer.now)
         )
-    }
-
-    /// What VoiceOver reads.
-    private var description: String {
-        let state = switch store.timer.phase {
+        let state = switch phase {
         case .idle: "Ready to focus"
         case .focus: "Focusing"
         case .pausedFocus: "Focus paused"
@@ -41,7 +25,7 @@ struct MenuBarLabel: View {
         case .breakTimer: "Break"
         case .pausedBreak: "Break paused"
         }
-        return [state, content.text].compactMap { $0 }.joined(separator: ", ")
+        return (content, [state, content.text].compactMap { $0 }.joined(separator: ", "))
     }
 
     /// A cup means break, a dimmed time means waiting or paused. Hiding the

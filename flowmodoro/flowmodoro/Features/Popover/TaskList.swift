@@ -163,7 +163,7 @@ struct TaskRow: View {
     }
 
     /// Inline, not .confirmationDialog: a dialog is its own window, and a
-    /// MenuBarExtra window closes the moment another window takes focus —
+    /// the popover closes the moment another window takes focus —
     /// so the popover vanished behind the dialog.
     private var deleteConfirmation: some View {
         VStack(alignment: .leading, spacing: 6) {

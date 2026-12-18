@@ -132,7 +132,7 @@ struct FlowThemeStyle: ViewModifier {
             .foregroundStyle(palette.primary)
         Group {
             if isPopover {
-                // The menu-bar window already is system glass; only tint it.
+                // The popover panel draws the glass; this only tints it.
                 styled.background(palette.window.opacity(glass.windowTint))
             } else {
                 styled

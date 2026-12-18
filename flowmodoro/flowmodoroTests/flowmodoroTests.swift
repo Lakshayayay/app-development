@@ -469,7 +469,7 @@ struct FlowmodoTests {
         #expect(label(.pausedBreak, hidden: true) == shows("cup.and.saucer", nil))
     }
 
-    /// The popover's position depends on this width.
+    /// The popover is centred on the item; a changing width would shift it.
     @Test @MainActor func menuBarLabelKeepsOneWidth() {
         let phases: [TimerPhase] = [.idle, .focus, .pausedFocus, .suggestedBreak, .breakTimer, .pausedBreak]
         for hidden in [false, true] {
@@ -478,6 +478,21 @@ struct FlowmodoTests {
             }
             #expect(Set(widths).count == 1, "hidden \(hidden): \(widths)")
         }
+    }
+
+    @Test @MainActor func popoverIsCentredUnderTheItemAndStaysOnScreen() {
+        let screen = NSRect(x: 0, y: 0, width: 1440, height: 875)
+        let size = NSSize(width: 396, height: 800)
+        func x(itemAt minX: CGFloat) -> CGFloat {
+            StatusItemController.origin(itemFrame: NSRect(x: minX, y: 875, width: 80, height: 24), panelSize: size, screenFrame: screen).x
+        }
+        #expect(x(itemAt: 600) == 442.0)              // centred
+        #expect(x(itemAt: 1200) == 1036.0)            // near the right edge: slides only as far as needed
+        #expect(x(itemAt: 0) == 8)                    // near the left edge
+        for minX in stride(from: CGFloat(0), through: 1360, by: 40) {
+            #expect(x(itemAt: minX) >= 8 && x(itemAt: minX) + 396 <= 1432)
+        }
+        #expect(StatusItemController.origin(itemFrame: NSRect(x: 600, y: 875, width: 80, height: 24), panelSize: size, screenFrame: screen).y == 69)
     }
 
     @Test @MainActor func freshManualStartClearsStaleRoundsCompleted() {

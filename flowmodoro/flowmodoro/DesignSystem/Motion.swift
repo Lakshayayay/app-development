@@ -18,8 +18,8 @@ extension View {
     }
 }
 
-/// The app's three springs. Nothing here bounces: overshoot belongs to motion
-/// the user flicked, and this app has none.
+/// The app's springs. Only the popover's opening bounces: overshoot otherwise
+/// belongs to motion the user flicked, and this app has none.
 extension Animation {
     /// Every dropdown in the popover (subtask checklists, the Completed
     /// section, the Pomodoro plan card).
@@ -28,6 +28,10 @@ extension Animation {
     static var snap: Animation { .snappy(duration: 0.22, extraBounce: 0) }
     /// A change of state: timer phase, theme, a card arriving.
     static var phase: Animation { .smooth(duration: 0.35) }
+    /// The popover growing out of the menu-bar item: the glass settles like a
+    /// liquid.
+    static var popoverOpen: Animation { .spring(duration: 0.42, bounce: 0.18) }
+    static var popoverClose: Animation { .smooth(duration: 0.26) }
 }
 
 extension AnyTransition {

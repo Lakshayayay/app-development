@@ -57,7 +57,6 @@ final class AppStore {
     /// succeeds, so a half-restored store can't overwrite a good backup file.
     private var backupsHeld = false
 
-    private var contextMenu: StatusItemContextMenu?
     private var wakeObserver: NSObjectProtocol?
     private var sleepObserver: NSObjectProtocol?
     private var lockObserver: NSObjectProtocol?
@@ -93,7 +92,6 @@ final class AppStore {
         timer.onBell = SoundService.playBell
         timer.onBreakEnd = SoundService.startAlarm
         reload()
-        contextMenu = StatusItemContextMenu(store: self)
         #if DEBUG
         if PreviewMode.isActive { Task { await PreviewMode.run(store: self) } }
         #endif

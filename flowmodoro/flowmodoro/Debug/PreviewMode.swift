@@ -3,11 +3,11 @@ import SwiftUI
 
 /// `-demoData -preview -shots "theme/glass/appearance/phase;…"` (Debug only):
 /// opens the popover content and the three windows as ordinary windows, saves a
-/// PNG of each for every shot, then quits. The menu-bar popover can't be opened
-/// from a script, and a process may photograph its own windows without Screen
-/// Recording permission. The blur behind a window is only in the picture with
-/// `-backdrop YES`, which puts a colorful test "wallpaper" behind each window
-/// and photographs the two together.
+/// PNG of each for every shot, then quits. A process may photograph its own
+/// windows without Screen Recording permission. (`-perf open` opens the real
+/// popover instead: see StatusItemController.) The blur behind a window is only
+/// in the picture with `-backdrop YES`, which puts a colorful test "wallpaper"
+/// behind each window and photographs the two together.
 ///
 /// Every argument needs a value: macOS reads them in pairs, and a leftover word
 /// counts as a file to open, which stops the windows from opening.
@@ -23,7 +23,7 @@ enum PreviewMode {
     #else
     static let isActive = false
     #endif
-    static var launchBehavior: SceneLaunchBehavior { isActive ? .presented : .automatic }
+    static var launchBehavior: SceneLaunchBehavior { isActive ? .presented : .suppressed }
 
     #if DEBUG
     /// Every run starts from empty preferences (its own ".preview" ones).
