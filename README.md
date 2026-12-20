@@ -4,7 +4,7 @@
   <img src="flowmodoro/flowmodoro/Assets.xcassets/AppIcon.appiconset/icon_512x512@2x.png" width="128" alt="Flowmodora app icon"/>
 </p>
 
-<p align="center"><strong>A quiet little timer for the menu bar.</strong><br/>Pick one thing. Start. Let the rest of the day make sense.</p>
+<p align="center"><strong>Focus lives in the corner.</strong><br/>A menu-bar timer for macOS 26 and later.</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/macOS-26%2B-000000?logo=apple&logoColor=white" alt="macOS 26 or later"/>
@@ -13,8 +13,23 @@
   <img src="https://img.shields.io/badge/account-none-59636E" alt="No account"/>
 </p>
 
-A quiet little timer that lives in your Mac's menu bar, so you can focus on
-one thing at a time — and actually see where your hours go.
+<p align="center">
+  <img src="docs/images/marketing/flowmodora-laptop.webp" width="960" alt="Flowmodora's active focus popover in the upper right corner of a silver laptop display"/>
+</p>
+
+Flowmodora keeps time while you work. Pick a task, start a session, and
+review where your focus time went. Everything runs locally on your Mac.
+
+| Mode | How it works |
+| --- | --- |
+| **Flowmodoro** | Count up until you reach a natural stopping point. By default, every five minutes of focus suggests one minute of rest. |
+| **Pomodoro** | Count down a fixed work interval. Set your own work, short and long breaks, and round limit. |
+
+Start with the [quick tour](#a-quick-tour), or [build it yourself](#build-it-yourself).
+
+The laptop image is a product mockup with an actual Flowmodora screenshot.
+See the [marketing assets](docs/images/marketing/) for the alternate view
+and social image.
 
 ## Latest
 
